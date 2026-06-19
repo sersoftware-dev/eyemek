@@ -1,0 +1,29 @@
+{
+  "name": "eyemekpazaricore",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "build:css": "postcss wwwroot/css/input.css -o wwwroot/css/tailwind.css",
+    "watch:css": "postcss wwwroot/css/input.css -o wwwroot/css/tailwind.css --watch"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sersoftware-dev/EyemekpazariCore.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/sersoftware-dev/EyemekpazariCore/issues"
+  },
+  "homepage": "https://github.com/sersoftware-dev/EyemekpazariCore#readme",
+  "dependencies": {
+    "@tailwindcss/postcss": "^4.2.4",
+    "postcss": "^8.5.13",
+    "postcss-cli": "^11.0.1",
+    "tailwindcss": "^4.2.4"
+  }
+}

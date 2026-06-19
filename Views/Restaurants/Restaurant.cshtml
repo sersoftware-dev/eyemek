@@ -1,0 +1,114 @@
+﻿@using EyemekpazariCore.Models
+
+@model IEnumerable<MenuModel>
+
+@foreach (MenuModel item in Model.GroupBy(m => m.restaurants?.Id).Select(g => g.First()))
+{
+    if (item.restaurants == null) continue;
+
+    <li tabindex="-1" data-testid="nqj6" class="vendor-tile-new-l vendor-tile-revamp">
+        <a asp-action="Menu" asp-route-restaurantId="@item.restaurants.Id">
+            <div class="tile-image-wrapper">
+                <div class="vendor-image-container">
+                    <div><img alt="vendor-placeholder" class="vendor-placeholder-image" data-testid="vendor-placeholder-image" src="@item.menu?.LogoPath" aria-hidden="true"></div>
+                </div>
+                <div class="tile-elements-container">
+                    <div id="promoted-tag" class="bds-c-tag bds-c-tag--size-small bds-c-tag--variant-sponsored bds-c-tag--has-label secondary-tag-right">
+                        <span class="bds-c-tag__label">Öne Çıkan</span>
+                    </div>
+                </div>
+            </div>
+            <div class="box-flex vendor-tile-new-info fd-column">
+                <div class="box-flex vendor-title ai-center   fd-row">
+                    <div class="vendor-name f-title-small-font-size fw-title-small-font-weight lh-title-small-line-height ff-title-small-font-family ffs-title-small-font-feature-settings" title="@item.restaurants.RestaurantName"> @item.restaurants.RestaurantName</div>
+                    <div class="bds-c-rating bds-c-rating--star-type-full vendor-details__info__review-and-rating" id=":r1b:-rating" data-testid="review-and-rating">
+                        <svg width="16" height="16" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" class="bds-c-rating-star bds-c-rating-star--star-type-full bds-c-rating__rating-star">
+                            <path class="bds-c-rating-star__fill" fill-rule="evenodd" clip-rule="evenodd" d="M7.88486 12.1954L4.88943 13.7787C4.64763 13.9065 4.34857 13.813 4.22145 13.5699C4.17083 13.4731 4.15336 13.3622 4.17175 13.2544L4.74383 9.90101C4.75759 9.82035 4.73099 9.73805 4.6727 9.68092L2.24935 7.30602C2.05373 7.11431 2.04973 6.79947 2.24041 6.6028C2.31634 6.52448 2.41583 6.47352 2.52348 6.45779L5.87247 5.96853C5.95302 5.95676 6.02265 5.9059 6.05868 5.83251L7.55639 2.78147C7.67729 2.53518 7.97388 2.43406 8.21885 2.55561C8.3164 2.60402 8.39535 2.6834 8.4435 2.78147L9.94121 5.83251C9.97723 5.9059 10.0469 5.95676 10.1274 5.96853L13.4764 6.45779C13.7467 6.49728 13.9341 6.74963 13.8948 7.02142C13.8791 7.12965 13.8284 7.22968 13.7505 7.30602L11.3272 9.68092C11.2689 9.73805 11.2423 9.82035 11.2561 9.90101L11.8281 13.2544C11.8743 13.5251 11.6935 13.7822 11.4242 13.8286C11.317 13.8471 11.2067 13.8296 11.1105 13.7787L8.11503 12.1954C8.04298 12.1573 7.95691 12.1573 7.88486 12.1954Z">
+                            </path>
+                            <path class="bds-c-rating-star__outline" fill-rule="evenodd" clip-rule="evenodd" d="M5.3294 12.4109L7.41756 11.3071C7.78198 11.1145 8.21791 11.1145 8.58233 11.3071L10.6705 12.4109L10.2703 10.065C10.2016 9.66218 10.3341 9.24989 10.6273 8.96256L12.3274 7.2964L9.98286 6.95388C9.57451 6.89422 9.22406 6.63679 9.04353 6.26902L7.99994 4.14309L6.95635 6.26902C6.77582 6.63679 6.42538 6.89422 6.01702 6.95388L3.67247 7.2964L5.37263 8.96256C5.66581 9.24989 5.79831 9.66218 5.72958 10.065L5.3294 12.4109ZM4.88943 13.7745L7.88486 12.1912C7.95691 12.1532 8.04298 12.1532 8.11503 12.1912L11.1105 13.7745C11.2067 13.8254 11.317 13.843 11.4242 13.8245C11.6935 13.7781 11.8743 13.521 11.8281 13.2503L11.2561 9.89686C11.2423 9.8162 11.2689 9.7339 11.3272 9.67677L13.7505 7.30187C13.8284 7.22553 13.8791 7.1255 13.8948 7.01727C13.9341 6.74548 13.7467 6.49313 13.4764 6.45364L10.1274 5.96438C10.0469 5.95261 9.97723 5.90175 9.94121 5.82836L8.4435 2.77732C8.39535 2.67925 8.3164 2.59986 8.21885 2.55146C7.97388 2.42991 7.67729 2.53103 7.55639 2.77732L6.05868 5.82836C6.02265 5.90175 5.95302 5.95261 5.87247 5.96438L2.52348 6.45364C2.41583 6.46937 2.31634 6.52033 2.24041 6.59865C2.04973 6.79532 2.05373 7.11016 2.24935 7.30187L4.6727 9.67677C4.73099 9.7339 4.75759 9.8162 4.74383 9.89686L4.17175 13.2503C4.15336 13.3581 4.17083 13.469 4.22145 13.5658C4.34857 13.8089 4.64763 13.9023 4.88943 13.7745Z">
+                            </path>
+                            <linearGradient id="rating-gradient-one-third">
+                                <stop offset="40%" stop-color="var(--colorRating)"></stop>
+                                <stop offset="40%" stop-color="var(--colorRating)" stop-opacity="0"></stop>
+                            </linearGradient>
+                            <linearGradient id="rating-gradient-half">
+                                <stop offset="50%" stop-color="var(--colorRating)"></stop>
+                                <stop offset="50%" stop-color="var(--colorRating)" stop-opacity="0"></stop>
+                            </linearGradient>
+                            <linearGradient id="rating-gradient-two-thirds">
+                                <stop offset="60%" stop-color="var(--colorRating)"></stop>
+                                <stop offset="60%" stop-color="var(--colorRating)" stop-opacity="0"></stop>
+                            </linearGradient>
+                        </svg><span class="bds-c-rating__label-primary f-label-small-font-size fw-label-small-font-weight lh-label-small-line-height ff-label-small-font-family" aria-hidden="true">4.4</span><span class="bds-c-rating__label-secondary f-label-small-secondary-font-size fw-label-small-secondary-font-weight lh-label-small-secondary-line-height ff-label-small-secondary-font-family" aria-hidden="true">(100+)</span><span class="sr-only">A11Y_TAG_RATING_AND_REVIEWS_PLURAL</span>
+                    </div>
+                </div>
+                <div class="vendor-info-row">
+                    <span class="sr-only">Teslimat saati 40-70 min</span>
+                    <div class="vendor-info-row-text cl-neutral-secondary" data-testid="vendor-info-row-text" aria-hidden="true">
+                        <div class="sanitized-row-text" content="40-70 min">40-70 min</div>
+                    </div>
+                    <div class="vendor-tile-new-separator cl-neutral-inactive f-label-xsmall-font-size fw-label-xsmall-font-weight lh-label-xsmall-line-height ff-label-xsmall-font-family" data-testid="BULLET">•</div><span class="sr-only">Orta fiyat aralığı</span>
+                    <div class="vendor-info-row-text cl-neutral-secondary" data-testid="vendor-info-row-text" aria-hidden="true">
+                        <div class="sanitized-row-text" content="₺₺">₺₺</div>
+                    </div>
+                    <div class="vendor-tile-new-separator cl-neutral-inactive f-label-xsmall-font-size fw-label-xsmall-font-weight lh-label-xsmall-line-height ff-label-xsmall-font-family" data-testid="BULLET">•</div><span class="sr-only"></span>
+                    <div class="vendor-info-row-text cl-neutral-secondary" data-testid="vendor-info-row-text" aria-hidden="true">
+                        <div class="sanitized-row-text" content="Min. sepet tutarı 400TL">
+                            Min. sepet tutarı
+                            @(item.fiyatlar != null ? item.fiyatlar.Price.ToString("C2") : "Fiyat Yok")
+                        </div>
+                    </div>
+                    <div class="vendor-tile-new-separator cl-neutral-inactive f-label-xsmall-font-size fw-label-xsmall-font-weight lh-label-xsmall-line-height ff-label-xsmall-font-family" data-testid="BULLET">•</div><span class="sr-only">Mutfak Uzak Doğu</span>
+                    <div class="vendor-info-row-text cl-neutral-secondary" data-testid="vendor-info-row-text" aria-hidden="true">
+                        <div class="sanitized-row-text" content="Uzak Doğu">Uzak Doğu</div>
+                    </div>
+                </div>
+                <div class="vendor-info-row vendor-info-row__delivery-fee">
+                    <svg aria-hidden="true" focusable="false" class="fl-neutral-secondary" width="16" height="16" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" data-testid="RIDER">
+                        <path fill-rule="evenodd" clip-rule="evenodd" d="M9.23752 3.28752C9.23752 3.95027 8.70027 4.48752 8.03752 4.48752C7.37478 4.48752 6.83752 3.95027 6.83752 3.28752C6.83752 2.62478 7.37478 2.08752 8.03752 2.08752C8.70027 2.08752 9.23752 2.62478 9.23752 3.28752ZM6.14386 9.14592C6.00445 8.96508 5.94904 8.72306 6.01506 8.48618L6.86505 5.43618C6.97625 5.03718 7.38985 4.80386 7.78886 4.91506C7.91357 4.94981 8.02209 5.01411 8.10897 5.09826L9.67246 6.11242L11.5377 6.11242C11.8829 6.11242 12.1627 6.39224 12.1627 6.73742C12.1627 7.0826 11.8829 7.36242 11.5377 7.36242H9.48751C9.3668 7.36242 9.24867 7.32746 9.14739 7.26177L8.10235 6.58391L7.63531 8.2598L9.66925 8.36322C9.87995 8.37393 10.071 8.49022 10.1773 8.67244C10.2837 8.85467 10.2909 9.07823 10.1965 9.26693L10.0965 9.46693L10.0947 9.47057L8.54468 12.5206C8.38829 12.8283 8.01206 12.951 7.70434 12.7946C7.39662 12.6382 7.27394 12.262 7.43032 11.9543L8.64567 9.56279L6.65576 9.46161C6.43443 9.45035 6.24586 9.32527 6.14386 9.14592ZM2.53752 4.68752C1.87478 4.68752 1.33752 5.22478 1.33752 5.88752V7.48752C1.33752 8.15027 1.87478 8.68752 2.53752 8.68752H4.13752C4.80027 8.68752 5.33752 8.15027 5.33752 7.48752V5.88752C5.33752 5.22478 4.80027 4.68752 4.13752 4.68752H2.53752ZM4.33752 10.5125C3.74382 10.5125 3.26252 10.9938 3.26252 11.5875C3.26252 12.1812 3.74382 12.6625 4.33752 12.6625C4.93123 12.6625 5.41252 12.1812 5.41252 11.5875C5.41252 10.9938 4.93123 10.5125 4.33752 10.5125ZM2.01252 11.5875C2.01252 10.3035 3.05346 9.26252 4.33752 9.26252C5.62159 9.26252 6.66252 10.3035 6.66252 11.5875C6.66252 12.8716 5.62159 13.9125 4.33752 13.9125C3.05346 13.9125 2.01252 12.8716 2.01252 11.5875ZM11.2625 11.5875C11.2625 10.9938 11.7438 10.5125 12.3375 10.5125C12.9312 10.5125 13.4125 10.9938 13.4125 11.5875C13.4125 12.1812 12.9312 12.6625 12.3375 12.6625C11.7438 12.6625 11.2625 12.1812 11.2625 11.5875ZM12.3375 9.26252C11.0535 9.26252 10.0125 10.3035 10.0125 11.5875C10.0125 12.8716 11.0535 13.9125 12.3375 13.9125C13.6216 13.9125 14.6625 12.8716 14.6625 11.5875C14.6625 10.3035 13.6216 9.26252 12.3375 9.26252Z">
+                        </path>
+                    </svg><span class="sr-only">Ücretsiz teslimat</span>
+                    <div class="vendor-info-row-text cl-deal-text-on-white" data-testid="vendor-info-row-text" aria-hidden="true">
+                        <div class="sanitized-row-text" content="Ücretsiz">Ücretsiz</div>
+                    </div>
+                </div>
+                <div class="box-flex bds-c-vendor-tile-primary-tags fd-row" data-testid="primary-tag-container">
+                    <div id="revamped-primary-tag" class="bds-c-tag bds-c-tag--size-small bds-c-tag--variant-deal bds-c-tag--has-icon bds-c-tag--has-label bds-c-vendor-tile-primary-tag" data-testid="revamped-primary-tag">
+                        <span class="bds-c-vendor-tile-primary-tag-icon" data-testid="DISCOUNT">
+                            <svg aria-hidden="true" focusable="false" class="fl-deal-primary" width="16" height="16" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+                                <path fill-rule="evenodd" clip-rule="evenodd" d="M6.65484 2.56705C7.3923 1.81115 8.60773 1.81115 9.34518 2.56705L9.39322 2.61629C9.74688 2.9788 10.2319 3.18322 10.7384 3.18322L10.9377 3.18322C11.9755 3.18322 12.8169 4.02447 12.8169 5.0622V5.26146C12.8169 5.76789 13.0213 6.25287 13.3839 6.60649L13.4331 6.65452C14.1891 7.3919 14.1891 8.6072 13.4331 9.34457L13.3839 9.39261C13.0213 9.74623 12.8169 10.2312 12.8169 10.7376V10.9369C12.8169 11.9746 11.9755 12.8159 10.9377 12.8159L10.7384 12.8159C10.2319 12.8159 9.74688 13.0203 9.39322 13.3828L9.34518 13.432C8.60773 14.188 7.3923 14.1879 6.65484 13.432L6.6068 13.3828C6.25314 13.0203 5.76811 12.8159 5.26163 12.8159L5.06235 12.8159C4.02451 12.8159 3.18316 11.9746 3.18316 10.9369L3.18316 10.7376C3.18316 10.2312 2.97872 9.74623 2.61618 9.39261L2.56693 9.34457C1.81094 8.6072 1.81094 7.3919 2.56693 6.65452L2.61618 6.60649C2.97872 6.25287 3.18316 5.76789 3.18316 5.26147L3.18316 5.0622C3.18316 4.02447 4.0245 3.18322 5.06235 3.18322L5.26163 3.18322C5.76811 3.18322 6.25314 2.9788 6.6068 2.61629L6.65484 2.56705ZM6.89645 5.89616C6.89645 6.44839 6.44873 6.89607 5.89644 6.89607C5.34415 6.89607 4.89643 6.44839 4.89643 5.89616C4.89643 5.34393 5.34415 4.89626 5.89644 4.89626C6.44873 4.89626 6.89645 5.34393 6.89645 5.89616ZM10.1036 11.1028C10.6559 11.1028 11.1036 10.6552 11.1036 10.1029C11.1036 9.5507 10.6559 9.10303 10.1036 9.10303C9.5513 9.10303 9.10358 9.5507 9.10358 10.1029C9.10358 10.6552 9.5513 11.1028 10.1036 11.1028ZM5.90129 9.05883C5.6084 9.35172 5.6084 9.82659 5.90129 10.1195C6.19419 10.4124 6.66906 10.4124 6.96195 10.1195L10.1439 6.93751C10.4368 6.64461 10.4368 6.16974 10.1439 5.87685C9.85104 5.58395 9.37617 5.58395 9.08327 5.87685L5.90129 9.05883Z">
+                                </path>
+                            </svg>
+                        </span><span class="bds-c-tag__label">Tüm ürünlerde %20</span>
+                    </div>
+                </div>
+            </div>
+        </a>
+    </li>
+
+}
+
+<script type="text/javascript">
+
+    var searchInput = document.getElementById('search-input-side-filters');
+    var menuContainer = document.querySelector('.vendor-list-revamp');
+
+    if (searchInput) {
+        searchInput.addEventListener('input', function () {
+                var searchTerm = searchInput.value.toLowerCase();
+
+            // Sunucuya AJAX isteği atar
+            fetch('/Home/Index?search=' + encodeURIComponent(searchTerm), {
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
+            .then(response => response.text())
+            .then(html => {
+                // Sadece menü listesinin olduğu alanı yeni gelen veriyle değiştirir
+                menuContainer.innerHTML = html;
+            })
+            .catch(error => console.error('Arama hatası:', error));
+        });
+    }
+</script>

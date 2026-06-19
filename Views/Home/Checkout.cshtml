@@ -1,0 +1,1761 @@
+@{
+    ViewData["Title"] = "İncele ve Siparişini Ver";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["HideNavbarSearch"] = true;
+    ViewData["HideRestoranTab"] = true;
+    ViewData["HideNavbarAddress"] = true;
+    var googleApiKey = ViewBag.GoogleMapsApiKey as string;
+}
+
+<div class="container py-5 mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-10 mb-4">
+            <h3 class="fw-bold" style="color: #191919;">İncele ve Siparişini Ver</h3>
+        </div>
+
+        @{
+            var hasActiveAddresses = ViewBag.CurrentCustomer != null && ViewBag.CurrentCustomer.customerAddresses != null &&
+                ((IEnumerable<EyemekpazariCore.Models.CustomerAddresses>)ViewBag.CurrentCustomer.customerAddresses).Any(a => a.Status == true);
+        }
+
+        <!-- Sol Taraf: Teslimat ve Ödeme -->
+        <div class="col-md-6 pe-md-4">
+            <!-- Teslimat Adresi Alanı -->
+            <div class="p-3 bg-white mb-4" style="border: 1px solid #ebebeb; border-radius: 12px;">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold mb-0">Teslimat Adresi</h5>
+                    @if (hasActiveAddresses)
+                    {
+                        <a href="#" class="text-danger small fw-bold text-decoration-none" id="toggle-address-view" style="display: block;">Kayıtlı Adreslerim</a>
+                    }
+                </div>
+                <style>
+                    #address-list-view.compact .saved-address-item:not(.is-selected-address) {
+                        display: none !important;
+                    }
+                    .saved-address-item.is-selected-address {
+                        border-color: #ea004b !important;
+                        background-color: #fffafb !important;
+                    }
+                </style>
+
+                <!-- Yeni Adres Form Görünümü -->
+                <div id="address-form-view" style="@(hasActiveAddresses ? "display: none;" : "display: block;")">
+                <!-- Harita ve Temel Adres Alanı -->
+                <div class="position-relative mb-4" style="border-radius: 8px; overflow: hidden; border: 1px solid #ddd; height: 160px;">
+                    <div id="checkout-map" style="width: 100%; height: 100%;"></div>
+                    <div class="position-absolute bottom-0 start-0 w-100 p-2" style="background: rgba(255,255,255,0.9); border-top: 1px solid #eee;">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div class="fw-bold small text-dark text-truncate pe-2" id="map-address-text">
+                                Mahalle, sokak adı ve kapı no seçiliyor...
+                            </div><a href="#" class="text-danger small fw-bold text-decoration-none text-nowrap" onclick="openCheckoutEditModal(); return false;">Düzenle</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Adres Detayları Formu -->
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <div class="form-floating">
+                            <input type="text" class="form-control checkout-input" id="name" placeholder="Ad">
+                            <label for="name">Ad *</label>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-floating">
+                            <input type="text" class="form-control checkout-input" id="surname" placeholder="Soyad">
+                            <label for="surname">Soyad *</label>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-floating">
+                            <input type="text" class="form-control checkout-input" id="address-building" placeholder="Bina / Apartman Adı">
+                            <label for="address-building">Bina / Apartman Adı *</label>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-floating">
+                            <input type="text" class="form-control checkout-input" id="address-floor" placeholder="Kat">
+                            <label for="address-floor">Kat *</label>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-floating">
+                            <input type="text" class="form-control checkout-input" id="address-door" placeholder="Daire">
+                            <label for="address-door">Daire *</label>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-floating">
+                            <input type="text" class="form-control" id="address-company" placeholder="Şirket (İsteğe bağlı)">
+                            <label for="address-company">Şirket (İsteğe bağlı)</label>
+                        </div>
+                    </div>
+                </div>
+                <button type="button" id="btn-save-address-only" class="btn btn-danger w-100 fw-bold mt-2 py-3" style="display: none; border-radius: 8px; background-color: #ea004b; font-size: 16px;">Adresi Güncelle / Kaydet</button>
+                </div>
+
+                <!-- Kayıtlı Adresler Liste Görünümü -->
+                <div id="address-list-view" class="compact" style="@(hasActiveAddresses ? "display: block;" : "display: none;")">
+                    @if (ViewBag.CurrentCustomer != null && ViewBag.CurrentCustomer.customerAddresses != null)
+                    {
+                        //var addresses = ((IEnumerable<EyemekpazariCore.Models.CustomerAddresses>)ViewBag.CurrentCustomer.customerAddresses).ToList();
+                        var addresses = ((IEnumerable<EyemekpazariCore.Models.CustomerAddresses>)ViewBag.CurrentCustomer.customerAddresses).Where(a => a.Status == true).ToList();
+                        if (addresses.Any())
+                        {
+                            <div class="list-group mb-3">
+                            @foreach (var addr in addresses.OrderByDescending(a => a.IsDefault).ThenByDescending(a => a.UpdatedDate))
+                            {
+                                <label class="list-group-item d-flex justify-content-between align-items-center py-3 saved-address-item @(addr.IsDefault ? "is-selected-address" : "")" style="cursor: pointer;">
+                                    <div class="d-flex align-items-start">
+                                        <input class="form-check-input flex-shrink-0 me-3 mt-1 saved-address-radio" type="radio" name="selectedSavedAddress" value="@addr.Id" @(addr.IsDefault ? "checked" : "")
+                                            data-name="@Html.Raw(ViewBag.CurrentCustomer.FullName)"
+                                            data-fulladdress="@Html.Raw(addr.AddressDetail)"
+                                            data-building="@Html.Raw(addr.BuildingNo)"
+                                            data-floor="@Html.Raw(addr.FloorNo)"
+                                            data-door="@Html.Raw(addr.ApartmentNo)"
+                                            data-province="@Html.Raw(addr.Province?.name ?? "")"
+                                            data-district="@Html.Raw(addr.District?.name ?? "")" 
+                                            data-neighborhood="@Html.Raw(addr.Neighborhood?.name ?? "")"
+                                            data-company="@Html.Raw(addr.Company)"
+                                            data-note="@Html.Raw(addr.CustomerNote)"
+                                            data-lat="@(addr.Latitude?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "")"
+                                            data-lon="@(addr.Longitude?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "")">
+                                        <div>
+                                            <h6 class="mb-1 fw-bold text-dark">@(string.IsNullOrEmpty(addr.AddressTitle) ? "Kayıtlı Adres" : addr.AddressTitle)</h6>
+                                            <p class="mb-1 text-muted small" style="line-height: 1.4;">@addr.AddressDetail</p>
+                                            <p class="mb-0 text-muted small fw-bold">Bina: <span class="fw-normal">@addr.BuildingNo</span> | Kat: <span class="fw-normal">@addr.FloorNo</span> | Daire: <span class="fw-normal">@addr.ApartmentNo</span></p>
+                                        </div>
+                                    </div>
+                                    <div class="d-flex gap-2 ms-3">
+                                        <button type="button" class="btn btn-sm btn-outline-primary d-flex align-items-center justify-content-center" style="width: 32px; height: 32px; border-radius: 8px;" onclick="editSavedAddress(@addr.Id, this); return false;" title="Düzenle">
+                                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+                                        </button>
+                                        <button type="button" class="btn btn-sm btn-outline-danger d-flex align-items-center justify-content-center" style="width: 32px; height: 32px; border-radius: 8px;" onclick="deleteSavedAddress(@addr.Id, this); return false;">
+                                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>
+                                        </button>
+                                    </div>
+                                </label>
+                            }
+                            </div>
+                        }
+                        else
+                        {
+                            <p class="text-muted small">Kayıtlı adresiniz bulunmuyor.</p>
+                        }
+                    }
+                    else
+                    {
+                        <p class="text-muted small">Kayıtlı adreslerinizi görmek için giriş yapmalısınız.</p>
+                    }
+                    <button class="btn btn-outline-danger w-100 fw-bold" id="btn-add-new-address" style="border-radius: 8px; border-style: dashed;">+ Yeni Adres Ekle / Haritadan Seç</button>
+                </div>
+            </div>
+
+            <!-- Sipariş Notu Alanı -->
+            <div class="p-3 bg-white mb-4" style="border: 1px solid #ebebeb; border-radius: 12px;">
+                <h5 class="fw-bold mb-3">Sipariş Notu</h5>
+                <div class="form-floating">
+                    <textarea class="form-control" id="order-note" placeholder="Kuryeye Not (İsteğe bağlı)" style="height: 100px"></textarea>
+                    <label for="order-note">Kuryeye Not (İsteğe bağlı)</label>
+                </div>
+            </div>
+
+            <!-- Ödeme Yöntemi Alanı -->
+            <div class="p-3 bg-white mb-4" style="border: 1px solid #ebebeb; border-radius: 12px;">
+                <h5 class="fw-bold mb-3">Ödeme Yöntemi</h5>
+
+                <div class="list-group">
+                    <label class="list-group-item d-flex gap-3 align-items-center py-3" style="cursor: pointer;">
+                        <input class="form-check-input flex-shrink-0 checkout-payment" type="radio" name="paymentMethod" value="online" style="width: 20px; height: 20px;">
+                        <div class="d-flex align-items-center">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ea004b" stroke-width="2" class="me-3">
+                                <rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect>
+                                <line x1="1" y1="10" x2="23" y2="10"></line>
+                            </svg>
+                            <div>
+                                <h6 class="mb-0 fw-bold">Online Kredi / Banka Kartı</h6>
+                                <small class="text-muted">Kartınızla hemen ödeyin</small>
+                            </div>
+                        </div>
+                    </label>
+
+                    <label class="list-group-item d-flex gap-3 align-items-center py-3" style="cursor: pointer;">
+                        <input class="form-check-input flex-shrink-0 checkout-payment" type="radio" name="paymentMethod" value="card_at_door" style="width: 20px; height: 20px;">
+                        <div class="d-flex align-items-center">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ea004b" stroke-width="2" class="me-3">
+                                <rect x="2" y="5" width="20" height="14" rx="2"></rect>
+                                <line x1="2" y1="10" x2="22" y2="10"></line>
+                            </svg>
+                            <div>
+                                <h6 class="mb-0 fw-bold">Kapıda Kredi / Banka Kartı</h6>
+                                <small class="text-muted">Teslimat sırasında kartla ödeyin</small>
+                            </div>
+                        </div>
+                    </label>
+
+                    <label class="list-group-item d-flex gap-3 align-items-center py-3" style="cursor: pointer;">
+                        <input class="form-check-input flex-shrink-0 checkout-payment" type="radio" name="paymentMethod" value="cash" style="width: 20px; height: 20px;">
+                        <div class="d-flex align-items-center">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ea004b" stroke-width="2" class="me-3">
+                                <rect x="2" y="6" width="20" height="12" rx="2"></rect>
+                                <circle cx="12" cy="12" r="2"></circle>
+                            </svg>
+                            <div>
+                                <h6 class="mb-0 fw-bold">Nakit Ödeme</h6>
+                                <small class="text-muted">Teslimat sırasında nakit ödeyin</small>
+                            </div>
+                        </div>
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sağ Taraf: Sipariş Özeti -->
+        <div class="col-md-4">
+            <div class="p-4 bg-white" style="border: 1px solid #ebebeb; border-radius: 12px; position: sticky; top: 100px;">
+                <h5 class="fw-bold mb-3 border-bottom pb-2" style="color: #191919;" id="checkout-restaurant-name">Siparişiniz</h5>
+                <div id="checkout-cart-items" class="mb-3">
+                    <!-- Sepet içeriği JS ile doldurulacak -->
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center mt-3 pt-3 border-top">
+                    <span class="fw-bold text-muted">Ara Toplam:</span>
+                    <span class="fw-bold text-dark" id="checkout-subtotal">0,00 TL</span>
+                </div>
+                <div class="d-flex justify-content-between align-items-center mt-2 mb-3">
+                    <span class="fw-bold text-muted">Gönderim Ücreti:</span>
+                    <span class="fw-bold text-success">Ücretsiz</span>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center mt-3 pt-3 border-top">
+                    <span class="fw-bold text-muted">Toplam:</span>
+                    <span class="fw-bold fs-4 text-danger" id="checkout-total">0,00 TL</span>
+                </div>
+
+                <button id="btn-place-order" class="btn btn-danger w-100 fw-bold mt-4 py-3" style="border-radius: 8px; background-color: #ea004b; font-size: 16px;" disabled>
+                    Siparişi Tamamla
+                </button>
+                <div id="service-area-warning" class="text-danger small mt-2 text-center fw-bold" style="display: none;">
+                    Seçili adres restoranın hizmet alanında değil. Lütfen geçerli bir adres seçin.
+                </div>
+                <div id="min-basket-warning-checkout" class="text-danger small mt-2 text-center fw-bold" style="display: none;">
+                </div>
+                <div id="validation-warning" class="text-danger small mt-2 text-center" style="display: block;">
+                    Lütfen teslimat adresi alanlarını (Bina, kat, daire) ve ödeme yöntemini eksiksiz doldurun.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Checkout Özel Adres Seçim Modalı (İzole Şablon) -->
+<div id="chk-address-modal-wrapper" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:10000; backdrop-filter: blur(4px);">
+    <div style="background:white; width:600px; max-width:95vw; margin:80px auto; padding:30px; border-radius:16px; position:relative; box-shadow: 0 10px 40px rgba(0,0,0,0.2);">
+        <span id="chk-address-modal-close" style="position:absolute; right:20px; top:20px; cursor:pointer; font-size:24px; color:#999; transition: color 0.2s;" onmouseover="this.style.color='#ea004b'" onmouseout="this.style.color='#999'">&times;</span>
+        <h3 style="font-size: 22px; font-weight: 700; color: #191919; margin-bottom: 20px;">Teslimat Adresini Düzenle</h3>
+        
+        <div class="mb-3">
+            <label for="chk-address-search-input" style="font-weight:600; font-size: 14px; color: #333; margin-bottom:8px;">Adres Ara</label>
+            <div style="position: relative;">
+                <input type="text" id="chk-address-search-input" class="form-control shadow-none" placeholder="Adres yazarak ara..." style="width: 100%; box-sizing: border-box; border: 1.5px solid #dcdcdc; border-radius: 10px; padding: 12px 14px; padding-right: 120px; font-size: 15px; transition: border-color 0.2s, box-shadow 0.2s;" onfocus="this.style.borderColor='#fa0050'; this.style.boxShadow='0 0 0 3px rgba(250,0,80,0.1)'" onblur="this.style.borderColor='#dcdcdc'; this.style.boxShadow='none'">
+                
+                <a href="#" id="chk-find-location-btn" style="position: absolute; right: 35px; top: 50%; transform: translateY(-50%); cursor: pointer; color: #ea004b; font-size: 13px; font-weight: 700; text-decoration: none; display: flex; align-items: center; gap: 4px; transition: opacity 0.2s;" onmouseover="this.style.opacity='0.8'" onmouseout="this.style.opacity='1'">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                    Konum Bul
+                </a>
+
+                <span id="chk-clear-address-input" style="display:none; position: absolute; right: 10px; top: 50%; transform: translateY(-50%); cursor: pointer; color: #999; font-size: 22px; font-weight: bold; width: 24px; height: 24px; text-align: center; line-height: 20px; transition: color 0.2s;" onmouseover="this.style.color='#333'" onmouseout="this.style.color='#999'">&times;</span>
+                
+                <div id="chk-address-search-results" style="display:none; position: absolute; top: 100%; left: 0; right: 0; background: white; border: 1px solid #dcdcdc; border-top: none; border-radius: 0 0 10px 10px; max-height: 250px; overflow-y: auto; z-index: 1000; box-shadow: 0 10px 20px rgba(0,0,0,0.1);">
+                </div>
+            </div>
+        </div>
+        <div id="chk-address-map-container" style="display:block; margin-top:20px; margin-bottom:20px;">
+            <div class="d-flex justify-content-between align-items-end mb-2">
+                <p style="margin:0; font-size:15px; font-weight:700; color:#191919;">Haritada Konumunuz</p>
+                <p style="margin:0; font-size:12px; color:#707070;">Pin'i sürükleyerek hassas ayar yapabilirsiniz.</p>
+            </div>
+            <div id="chk-address-map" style="width:100%; height:350px; border-radius:12px; border:1px solid #e0e0e0; box-shadow: inset 0 2px 4px rgba(0,0,0,0.02);"></div>
+        </div>
+        <button id="chk-save-address-btn" class="btn btn-danger w-100 py-3" style="font-weight: 700; font-size: 16px; border-radius: 10px; background-color: #ea004b; border: none; transition: background 0.2s;" disabled>Adresi Onayla</button>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://maps.googleapis.com/maps/api/js?key=@googleApiKey&libraries=places"></script>
+    <script>
+        const restaurantId = @ViewBag.RestaurantId;
+        let map, marker;
+        window.currentAddressId = null;
+        window.initialFormState = null;
+        window.isAddressServed = true;
+        window.currentMinBasketAmount = 0;
+        window.currentCartTotal = 0;
+
+        function checkServiceArea() {
+            const loc = window.foundLocationData;
+            const serviceWarning = document.getElementById('service-area-warning');
+            
+            if (!loc || (!loc.neighborhood && !loc.Neighborhood)) {
+                window.isAddressServed = true; 
+                if(serviceWarning) serviceWarning.style.display = 'none';
+                if (typeof validateForm === 'function') validateForm();
+                return;
+            }
+
+            const neighborhood = encodeURIComponent(loc.neighborhood || loc.Neighborhood || '');
+            const district = encodeURIComponent(loc.district || loc.District || '');
+            const province = encodeURIComponent(loc.province || loc.Province || '');
+
+            fetch(`/Home/CheckServiceArea?restaurantId=${restaurantId}&neighborhoodName=${neighborhood}&districtName=${district}&provinceName=${province}`)
+                .then(r => r.json())
+                .then(data => {
+                    window.isAddressServed = data.success;
+                    window.currentMinBasketAmount = data.minBasketAmount || 0;
+                    if(serviceWarning) {
+                        serviceWarning.innerText = data.message || "Seçili adres restoranın hizmet alanında değil.";
+                        serviceWarning.style.display = data.success ? 'none' : 'block';
+                    }
+                    if (typeof validateForm === 'function') validateForm();
+                })
+                .catch(err => {
+                    window.isAddressServed = true; 
+                    if(serviceWarning) serviceWarning.style.display = 'none';
+                    if (typeof validateForm === 'function') validateForm();
+                });
+        }
+
+        // validateForm fonksiyonunu global scope'a taşıyoruz
+        function validateForm() {
+            const inputs = document.querySelectorAll('.checkout-input');
+            const radios = document.querySelectorAll('.checkout-payment');
+            const btn = document.getElementById('btn-place-order');
+            const warning = document.getElementById('validation-warning');
+
+            let isValid = true;
+            
+            const formView = document.getElementById('address-form-view');
+            const listView = document.getElementById('address-list-view');
+            const isListMode = listView && listView.style.display !== 'none';
+
+            let isAddressInputsValid = true;
+            inputs.forEach(input => {
+                if (input.id !== 'address-company' && !input.value.trim()) {
+                    isAddressInputsValid = false;
+                }
+            });
+
+            if (!isListMode) {
+                if (!isAddressInputsValid) {
+                    isValid = false;
+                }
+            } else {
+                // Kayıtlı adres seçimi validasyonu
+                const selectedRadio = document.querySelector('.saved-address-radio:checked');
+                if(!selectedRadio) isValid = false;
+            }
+
+            // Ödeme metodu validasyonu
+            let paymentSelected = false;
+            radios.forEach(radio => {
+                if (radio.checked) {
+                    paymentSelected = true;
+                }
+            });
+
+            if (!paymentSelected) {
+                isValid = false;
+            }
+
+            if (window.isAddressServed === false) {
+                isValid = false;
+            }
+
+            const minBasketWarning = document.getElementById('min-basket-warning-checkout');
+            let isMinBasketValid = true;
+            if (window.currentMinBasketAmount > 0 && window.currentCartTotal > 0 && window.currentCartTotal < window.currentMinBasketAmount) {
+                isMinBasketValid = false;
+                isValid = false;
+            }
+
+            if (btn) {
+                btn.disabled = !isValid;
+                btn.style.opacity = isValid ? '1' : '0.6';
+            }
+            if (warning) {
+                warning.style.display = (isValid || window.isAddressServed === false || !isMinBasketValid) ? 'none' : 'block';
+            }
+            if (minBasketWarning) {
+                if (!isMinBasketValid && window.isAddressServed !== false) {
+                    minBasketWarning.innerText = `Bulunduğunuz konuma sipariş için en az ${window.currentMinBasketAmount.toLocaleString('tr-TR', {style: 'currency', currency: 'TRY'})}'lik ürün ekleyin.`;
+                    minBasketWarning.style.display = 'block';
+                } else {
+                    minBasketWarning.style.display = 'none';
+                }
+            }
+
+            const btnSaveAddressOnly = document.getElementById('btn-save-address-only');
+            if (btnSaveAddressOnly) {
+                btnSaveAddressOnly.disabled = !isAddressInputsValid;
+                btnSaveAddressOnly.style.opacity = isAddressInputsValid ? '1' : '0.6';
+                btnSaveAddressOnly.style.cursor = isAddressInputsValid ? 'pointer' : 'not-allowed';
+            }
+        }
+
+        function toggleAddressFormReadonly(isReadonly) {
+            const fields = ['name', 'surname', 'address-building', 'address-floor', 'address-door', 'address-company'];
+            const titleMsg = 'Düzenlemek için Düzenle linkine tıklayın';
+            fields.forEach(id => {
+                const el = document.getElementById(id);
+                if (el) {
+                    if (isReadonly) { el.setAttribute('readonly', 'readonly'); el.setAttribute('title', titleMsg); } 
+                    else { el.removeAttribute('readonly'); el.removeAttribute('title'); }
+                }
+            });
+            
+            const btnSaveAddress = document.getElementById('btn-save-address-only');
+            if (btnSaveAddress) {
+                btnSaveAddress.style.display = isReadonly ? 'none' : 'block';
+                if (!isReadonly) {
+                    window.initialFormState = {
+                        name: document.getElementById('name') ? document.getElementById('name').value : '',
+                        surname: document.getElementById('surname') ? document.getElementById('surname').value : '',
+                        building: document.getElementById('address-building') ? document.getElementById('address-building').value : '',
+                        floor: document.getElementById('address-floor') ? document.getElementById('address-floor').value : '',
+                        door: document.getElementById('address-door') ? document.getElementById('address-door').value : '',
+                        company: document.getElementById('address-company') ? document.getElementById('address-company').value : '',
+                        lat: window.foundLocationData ? window.foundLocationData.lat : null,
+                        lon: window.foundLocationData ? window.foundLocationData.lon : null
+                    };
+                }
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            initCheckout();
+            loadCheckoutCart();
+
+            // Görünüm Değiştirme (Form / Liste)
+            const btnToggleAddress = document.getElementById('toggle-address-view');
+            const formView = document.getElementById('address-form-view');
+            const listView = document.getElementById('address-list-view');
+            const btnAddNew = document.getElementById('btn-add-new-address');
+
+            if(btnToggleAddress) {
+                btnToggleAddress.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    if (formView.style.display === 'block') {
+                        // Form açıksa listeye (kompakt) dön
+                        formView.style.display = 'none';
+                        listView.style.display = 'block';
+                        listView.classList.add('compact');
+                        toggleAddressFormReadonly(true);
+                        this.innerText = 'Kayıtlı Adreslerim';
+                    } else {
+                        // Liste görünümündeysek diğer adresleri aç/kapa
+                        if (listView.classList.contains('compact')) {
+                            listView.classList.remove('compact');
+                            this.innerText = 'Gizle';
+                        } else {
+                            listView.classList.add('compact');
+                            this.innerText = 'Kayıtlı Adreslerim';
+                        }
+                    }
+                    if (typeof validateForm === 'function') validateForm();
+                });
+            }
+
+            if(btnAddNew) {
+                btnAddNew.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    
+                    // Yeni adres ekleneceği için formdaki eski seçimi temizle
+                    window.currentAddressId = null;
+                    document.getElementById('name').value = '';
+                    document.getElementById('surname').value = '';
+                    document.getElementById('address-building').value = '';
+                    document.getElementById('address-floor').value = '';
+                    document.getElementById('address-door').value = '';
+                    document.getElementById('address-company').value = '';
+                    document.getElementById('map-address-text').innerText = 'Mahalle, sokak adı ve kapı no seçiliyor...';
+                    window.foundLocationData = null;
+                    document.querySelectorAll('.saved-address-radio').forEach(r => r.checked = false);
+
+                    // Yeni adres ekleneceği için kilitleri kaldır
+                    toggleAddressFormReadonly(false);
+
+                    listView.style.display = 'none';
+                    formView.style.display = 'block';
+                    if(btnToggleAddress) {
+                        btnToggleAddress.style.display = 'block';
+                        btnToggleAddress.innerText = 'Geri Dön';
+                    }
+                    
+                    getLiveLocationForCheckout();
+
+                    if (typeof validateForm === 'function') validateForm();
+                });
+            }
+
+            setupValidationListeners();
+        });
+
+        function populateFormFromRadio(selectedRadio) {
+            let names = (selectedRadio.dataset.name || '').trim().split(' ');
+            document.getElementById('name').value = names[0] || '';
+            document.getElementById('surname').value = names.slice(1).join(' ') || '';
+            document.getElementById('address-building').value = selectedRadio.dataset.building || '';
+            document.getElementById('address-floor').value = selectedRadio.dataset.floor || '';
+            document.getElementById('address-door').value = selectedRadio.dataset.door || '';
+            document.getElementById('address-company').value = selectedRadio.dataset.company || '';
+
+            const fullAddress = selectedRadio.dataset.fulladdress || '';
+            document.getElementById('map-address-text').innerText = fullAddress;
+
+            window.foundLocationData = {
+                fullAddress: fullAddress,
+                province: selectedRadio.dataset.province || "",
+                district: selectedRadio.dataset.district || "",
+                neighborhood: selectedRadio.dataset.neighborhood || "",
+                lat: selectedRadio.dataset.lat,
+                lon: selectedRadio.dataset.lon
+            };
+
+            if (map && marker && window.foundLocationData.lat && window.foundLocationData.lon) {
+                const pos = { lat: parseFloat(window.foundLocationData.lat), lng: parseFloat(window.foundLocationData.lon) };
+                map.setCenter(pos);
+                marker.setPosition(pos);
+            }
+            checkServiceArea();
+        }
+
+        document.addEventListener('change', function(e) {
+            if (e.target && e.target.classList.contains('saved-address-radio')) {
+                const selectedRadio = e.target;
+                const addrId = selectedRadio.value;
+                window.currentAddressId = parseInt(addrId);
+                
+                fetch('/Home/SetDefaultAddress?addressId=' + addrId, { method: 'POST' }).catch(err => {});
+                    
+                document.querySelectorAll('.saved-address-radio').forEach(radio => {
+                    const titleEl = radio.closest('.list-group-item').querySelector('h6');
+                    if (radio.checked) {
+                        titleEl.innerText = "Varsayılan Adres";
+                    } else if (titleEl.innerText === "Varsayılan Adres") {
+                        titleEl.innerText = "Sipariş Adresi";
+                    }
+                });
+                
+                // Seçilen adresi vurgula ve diğerlerini gizle (Kompakt moda dön)
+                document.querySelectorAll('.saved-address-item').forEach(item => item.classList.remove('is-selected-address'));
+                const labelItem = selectedRadio.closest('.saved-address-item');
+                if (labelItem) labelItem.classList.add('is-selected-address');
+
+                const listView = document.getElementById('address-list-view');
+                if (listView) listView.classList.add('compact');
+                
+                const toggleBtn = document.getElementById('toggle-address-view');
+                if (toggleBtn) toggleBtn.innerText = 'Kayıtlı Adreslerim';
+
+                populateFormFromRadio(selectedRadio);
+                if (typeof validateForm === 'function') validateForm();
+            }
+        });
+
+        window.editSavedAddress = function(addressId, btnElement) {
+            const labelItem = btnElement.closest('.list-group-item');
+            const radio = labelItem.querySelector('.saved-address-radio');
+            if (radio) {
+                radio.checked = true;
+                radio.dispatchEvent(new Event('change', { bubbles: true }));
+            }
+
+            document.getElementById('address-list-view').style.display = 'none';
+            document.getElementById('address-form-view').style.display = 'block';
+            
+            const toggleBtn = document.getElementById('toggle-address-view');
+            if (toggleBtn) {
+                toggleBtn.style.display = 'block';
+                toggleBtn.innerText = 'Geri Dön';
+            }
+
+            toggleAddressFormReadonly(false);
+            window.currentAddressId = addressId;
+            if (typeof validateForm === 'function') validateForm();
+        };
+
+        function buildFullAddress(loc) {
+            if (!loc) return '';
+
+            const parts = [];
+
+            // Mahalle
+            if (loc.neighborhood) {
+                parts.push(loc.neighborhood + ' Mah.');
+            }
+
+            // Sokak / Cadde fallback
+            if (loc.street) {
+                parts.push(loc.street);
+            } else if (loc.avenue) {
+                parts.push(loc.avenue);
+            }
+
+            // Kapı No
+            if (loc.streetNumber) {
+                parts.push('No: ' + loc.streetNumber);
+            }
+
+            // Bina / Blok
+            if (loc.building) {
+                parts.push(loc.building);
+            }
+
+            if (loc.block) {
+                parts.push('Blok: ' + loc.block);
+            }
+
+            let addressText = parts.join(' ');
+
+            // İlçe ve İl Ekleme
+            const regionParts = [];
+            if (loc.district) regionParts.push(loc.district);
+            if (loc.province) regionParts.push(loc.province);
+
+            if (regionParts.length > 0) {
+                addressText += (addressText.length > 0 ? ', ' : '') + regionParts.join(' / ');
+            }
+
+            return addressText;
+        }
+
+        function openCheckoutEditModal() {
+            const modal = document.getElementById('chk-address-modal-wrapper');
+            if (!modal) return;
+
+            // 1. Arayüzdeki güncel adres metnini al
+            const currentAddressText = document.getElementById('map-address-text').innerText;
+            
+            // 2. Modal'daki arama kutusunu bu metinle doldur
+            const searchInput = document.getElementById('chk-address-search-input');
+            if (searchInput) {
+                searchInput.value = currentAddressText;
+                // Arama kutusu dolu olduğu için "temizle" butonunu göster, "konum bul"u gizle
+                const clearBtn = document.getElementById('chk-clear-address-input');
+                if (clearBtn) clearBtn.style.display = 'block';
+                const findBtn = document.getElementById('chk-find-location-btn');
+                if (findBtn) findBtn.style.display = 'none';
+            }
+            
+            // 3. Modal'ı aç
+            modal.style.display = 'block';
+        }
+
+        function initCheckout() {
+            // Haritayı İlklendirme
+            const hardcodedDefaultLocation = { lat: 41.0082, lng: 28.9784 }; // Fallback İstanbul
+            let locationToUse = hardcodedDefaultLocation;
+            let addressText = "Adres bilgisi alınamadı.";
+
+            // Öncelik Sırası:
+            // 1. Sunucudan gelen `window.foundLocationData` (DB'den varsayılan adres)
+            // 2. LocalStorage'dan gelen `selectedAddressData` (Navbar'dan seçilen)
+            // 3. Hiçbiri yoksa, sabit kodlanmış varsayılan.
+            if (window.foundLocationData && window.foundLocationData.lat && window.foundLocationData.lon) {
+                locationToUse = { lat: parseFloat(window.foundLocationData.lat), lng: parseFloat(window.foundLocationData.lon) };
+                addressText = window.foundLocationData.fullAddress || "Adres detayı eksik";
+                checkServiceArea();
+            } else {
+                // Sunucudan veri gelmediyse LocalStorage'a bak
+                const savedLocation = localStorage.getItem('selectedAddressData');
+                if (savedLocation) {
+                    try {
+                        const locData = JSON.parse(savedLocation);
+                        if (locData.lat && locData.lon) {
+                            locationToUse = { lat: locData.lat, lng: locData.lon };
+                        }
+                        addressText = locData.fullAddress || buildFullAddress(locData);
+                        window.foundLocationData = locData; // Sadece bu durumda global değişkeni set et
+                        checkServiceArea();
+                    } catch (e) { 
+                        locationToUse = hardcodedDefaultLocation;
+                    }
+                } else {
+                    locationToUse = hardcodedDefaultLocation;
+                }
+            }
+
+            document.getElementById('map-address-text').innerText = addressText;
+
+            map = new google.maps.Map(document.getElementById("checkout-map"), {
+                center: locationToUse,
+                zoom: 15,
+                disableDefaultUI: true, // Sade harita görünümü
+                zoomControl: true
+            });
+
+            marker = new google.maps.Marker({
+                position: locationToUse,
+                map: map,
+                icon: {
+                    url: "http://maps.google.com/mapfiles/ms/icons/red-dot.png"
+                }
+            });
+        }
+
+        function getLiveLocationForCheckout() {
+            if (navigator.geolocation) {
+                const mapTextEl = document.getElementById('map-address-text');
+                if(mapTextEl) mapTextEl.innerText = 'Canlı konumunuz bulunuyor...';
+                
+                navigator.geolocation.getCurrentPosition(function(position) {
+                    const pos = { lat: position.coords.latitude, lng: position.coords.longitude };
+                    
+                    if (typeof map !== 'undefined' && typeof marker !== 'undefined') {
+                        map.setCenter(pos);
+                        map.setZoom(17);
+                        marker.setPosition(pos);
+                        
+                        fetch('/Home/ReverseGeocodeGoogle?lat=' + pos.lat + '&lon=' + pos.lng)
+                            .then(r => r.json())
+                            .then(data => {
+                                if (data.success && data.formattedAddress) {
+                                    if(mapTextEl) mapTextEl.innerText = data.formattedAddress;
+                                    window.foundLocationData = {
+                                        lat: pos.lat, lon: pos.lng, fullAddress: data.formattedAddress,
+                                        neighborhood: data.neighborhood, street: data.street || data.route,
+                                        streetNumber: data.streetNumber, avenue: data.avenue,
+                                        district: data.district, province: data.province
+                                    };
+                                    localStorage.setItem('selectedAddressData', JSON.stringify(window.foundLocationData));
+                                    checkServiceArea();
+                                    if (typeof validateForm === 'function') validateForm();
+                                }
+                            }).catch(e => {
+                                if(mapTextEl) mapTextEl.innerText = 'Konum çözümlenemedi.';
+                            });
+                    }
+                }, function() {
+                    // İzin verilmezse veya hata olursa localStorage'a dön
+                    const savedLocation = localStorage.getItem('selectedAddressData');
+                    if (savedLocation) {
+                        try {
+                            const locData = JSON.parse(savedLocation);
+                            window.foundLocationData = locData;
+                            checkServiceArea();
+                            let text = locData.fullAddress || buildFullAddress(locData);
+                            if(mapTextEl) mapTextEl.innerText = text;
+
+                            if (typeof map !== 'undefined' && typeof marker !== 'undefined' && locData.lat && locData.lon) {
+                                const pos = { lat: parseFloat(locData.lat), lng: parseFloat(locData.lon) };
+                                map.setCenter(pos);
+                                marker.setPosition(pos);
+                            }
+                        } catch(e) {}
+                    } else {
+                        if(mapTextEl) mapTextEl.innerText = 'Konum izni alınamadı.';
+                    }
+                }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 });
+            }
+        }
+
+        function loadCheckoutCart() {
+            const savedCart = localStorage.getItem('shopping_cart');
+            if (!savedCart) return;
+
+            let globalCart = [];
+            try {
+                globalCart = JSON.parse(savedCart);
+            } catch (e) { }
+
+            const items = globalCart.filter(item => item.restaurantId === restaurantId);
+
+            if (items.length === 0) {
+                document.getElementById('checkout-cart-items').innerHTML = `<p class="text-muted small">Sepetinizde bu restorana ait ürün bulunmuyor.</p>`;
+                return;
+            }
+
+            const restaurantName = items[0].restaurantName || "@Html.Raw(ViewBag.RestaurantName)" || "Restoran";
+            document.getElementById('checkout-restaurant-name').innerHTML = restaurantName + ' - Siparişiniz';
+
+            let html = '';
+            let total = 0;
+            items.forEach(item => {
+                total += item.price * item.quantity;
+                html += `
+                                    <div class="d-flex align-items-center mb-3 pb-2 border-bottom">
+                                        <img src="${item.image}" style="width: 40px; height: 40px; border-radius: 8px; object-fit: cover; margin-right: 12px; border: 1px solid #eee;" 
+                                             onerror="this.src='/img/logo-placeholder-ys.svg'"/>
+                                        <div style="flex: 1;">
+                            <div class="small fw-bold text-dark" style="line-height: 1.2;">${item.name}</div>
+                            <div class="small text-muted">${item.price.toLocaleString('tr-TR', {style: 'currency', currency: 'TRY'})}</div>
+                                        </div>
+                        <div class="d-flex align-items-center gap-2 mx-2">
+                            <button class="btn btn-sm p-0 d-flex align-items-center justify-content-center" 
+                                    style="width: 24px; height: 24px; border: 1px solid #ddd; border-radius: 4px; background: #fff;"
+                                    onclick="updateCheckoutCartItem(${item.id}, ${item.restaurantId}, -1)">-</button>
+                            <span class="small fw-bold" style="width: 16px; text-align: center;">${item.quantity}</span>
+                            <button class="btn btn-sm p-0 d-flex align-items-center justify-content-center" 
+                                    style="width: 24px; height: 24px; border: 1px solid #ddd; border-radius: 4px; background: #fff;"
+                                    onclick="updateCheckoutCartItem(${item.id}, ${item.restaurantId}, 1)">+</button>
+                        </div>
+                        <div class="small fw-bold text-dark ms-2 text-end" style="min-width: 65px;">
+                                            ${(item.price * item.quantity).toLocaleString('tr-TR', { style: 'currency', currency: 'TRY' })}
+                                        </div>
+                                    </div>
+                                `;
+            });
+
+            document.getElementById('checkout-cart-items').innerHTML = html;
+
+            const totalStr = total.toLocaleString('tr-TR', { style: 'currency', currency: 'TRY' });
+            document.getElementById('checkout-subtotal').innerText = totalStr;
+            document.getElementById('checkout-total').innerText = totalStr;
+            
+            window.currentCartTotal = total;
+            if (typeof validateForm === 'function') validateForm();
+        }
+
+        window.updateCheckoutCartItem = function(id, restaurantId, change) {
+            const savedCart = localStorage.getItem('shopping_cart');
+            if (!savedCart) return;
+            let cart = JSON.parse(savedCart);
+            const index = cart.findIndex(item => item.id === id && item.restaurantId === restaurantId);
+            if (index > -1) {
+                if (change > 0) {
+                    cart[index].quantity += 1;
+                } else if (change < 0) {
+                    if (cart[index].quantity > 1) {
+                        cart[index].quantity -= 1;
+                    } else {
+                        cart.splice(index, 1);
+                    }
+                }
+                localStorage.setItem('shopping_cart', JSON.stringify(cart));
+                
+                const remainingItems = cart.filter(i => i.restaurantId === restaurantId);
+                if (remainingItems.length === 0) {
+                     window.location.href = '/Home/Menu?restaurantId=' + restaurantId;
+                     return;
+                }
+
+                loadCheckoutCart(); 
+                if (typeof updateGlobalCartUI === 'function') updateGlobalCartUI(); 
+            }
+        };
+
+        function setupValidationListeners() {
+            const inputs = document.querySelectorAll('.checkout-input');
+            const radios = document.querySelectorAll('.checkout-payment');
+            const btn = document.getElementById('btn-place-order');
+            const warning = document.getElementById('validation-warning');
+
+            function validateForm() {
+                let isValid = true;
+                
+                const formView = document.getElementById('address-form-view');
+                const listView = document.getElementById('address-list-view');
+                const isListMode = listView && listView.style.display !== 'none';
+
+                if (!isListMode) {
+                    // Text input validasyonu (Eğer form görünümündeyse)
+                    inputs.forEach(input => {
+                        if (input.id !== 'address-company' && input.id !== 'order-note' && !input.value.trim()) {
+                            isValid = false;
+                        }
+                    });
+                } else {
+                    // Kayıtlı adres seçimi validasyonu
+                    const selectedRadio = document.querySelector('.saved-address-radio:checked');
+                    if(!selectedRadio) isValid = false;
+                }
+
+                // Ödeme metodu validasyonu
+                let paymentSelected = false;
+                radios.forEach(radio => {
+                    if (radio.checked) {
+                        paymentSelected = true;
+                    }
+                });
+
+                if (!paymentSelected) {
+                    isValid = false;
+                }
+
+                if (isValid) {
+                    btn.disabled = false;
+                    warning.style.display = 'none';
+                    btn.style.opacity = '1';
+                } else {
+                    btn.disabled = true;
+                    warning.style.display = 'block';
+                    btn.style.opacity = '0.6';
+                }
+            }
+
+            inputs.forEach(input => {
+                input.addEventListener('input', validateForm);
+            });
+
+            radios.forEach(radio => {
+                radio.addEventListener('change', validateForm);
+            });
+            
+            document.querySelectorAll('.saved-address-radio').forEach(r => {
+                r.addEventListener('change', validateForm);
+            });
+
+            // Başlangıç kontrolü
+            validateForm();
+
+            // Siparişi Tamamla Tıklama
+            btn.addEventListener('click', function () {
+                if (!btn.disabled) {
+                    btn.innerText = "Sipariş İşleniyor...";
+                    btn.disabled = true;
+
+                    const savedCart = localStorage.getItem('shopping_cart');
+                    let cartItems = [];
+                    if (savedCart) {
+                        try {
+                            let parsedCart = JSON.parse(savedCart);
+                            // Self-repair: Filter out items without ID
+                            cartItems = parsedCart.filter(item => item.restaurantId === restaurantId && item.id && item.id !== 0);
+
+                            if (cartItems.length !== parsedCart.filter(item => item.restaurantId === restaurantId).length) {
+                                console.warn("Some broken cart items were ignored.");
+                                // Optionally update localStorage
+                                let cleanedCart = parsedCart.filter(item => item.id && item.id !== 0);
+                                localStorage.setItem('shopping_cart', JSON.stringify(cleanedCart));
+                            }
+                        } catch (e) {
+                            console.error(e);
+                        }
+
+                        const listView = document.getElementById('address-list-view');
+                        const isListMode = listView && listView.style.display !== 'none';
+                        const selectedRadio = document.querySelector('.saved-address-radio:checked');
+                        
+                        let reqName = document.getElementById('name').value;
+                        let reqSurname = document.getElementById('surname').value;
+                        let reqBuilding = document.getElementById('address-building').value;
+                        let reqFloor = document.getElementById('address-floor').value;
+                        let reqDoor = document.getElementById('address-door').value;
+                        let reqLoc = window.foundLocationData || null;
+
+                        if (isListMode && selectedRadio) {
+                            let names = (selectedRadio.dataset.name || '').trim().split(' ');
+                            reqName = names[0] || '';
+                            reqSurname = names.slice(1).join(' ') || '';
+                            reqBuilding = selectedRadio.dataset.building;
+                            reqFloor = selectedRadio.dataset.floor;
+                            reqDoor = selectedRadio.dataset.door;
+                            reqLoc = { 
+                                fullAddress: selectedRadio.dataset.fulladdress,
+                                province: selectedRadio.dataset.province || "",
+                                district: selectedRadio.dataset.district || "",
+                                neighborhood: selectedRadio.dataset.neighborhood || ""
+                            };
+                        }
+
+                        // Sipariş verilerini hazırla ve Backend'e gönder
+                        const requestData = {
+                            restaurantId: restaurantId,
+                            items: cartItems.map(i => ({ menuId: i.id, quantity: i.quantity, price: i.price })),
+                            name: reqName,
+                            surname: reqSurname,
+                            buildingNo: reqBuilding,
+                            floorNo: reqFloor,
+                            apartmentNo: reqDoor,
+                            customerNote: document.getElementById('order-note').value,
+                            company: document.getElementById('address-company').value,
+                            paymentMethod: Array.from(document.querySelectorAll('.checkout-payment')).find(r => r.checked)?.value,
+                            location: reqLoc
+                        };
+
+                        fetch('/Home/PlaceOrder', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(requestData)
+                        })
+                            .then(response => response.json())
+                            .then(data => {
+                                if (data.success) {
+                                    alert(data.message); // Siparişiniz başarıyla alındı.
+                                    localStorage.removeItem('shopping_cart'); // Sepeti sıfırla
+                                    window.location.href = '/Home/Index'; // Ana sayfaya yönlendir
+                                } else {
+                                    alert('Hata: ' + data.message + '\nDetay: ' + (data.detail || ''));
+                                    btn.innerText = "Siparişi Tamamla";
+                                    btn.disabled = false;
+                                }
+                            })
+                            .catch(err => {
+                                console.error(err);
+                                alert('Sipariş işlemi sırasında bir hata oluştu.');
+                                btn.innerText = "Siparişi Tamamla";
+                                btn.disabled = false;
+                            });
+                    }
+                }
+            });
+        }
+
+        // İZOLE EDİLMİŞ CHECKOUT HARİTA SCRİPTİ
+        document.addEventListener('DOMContentLoaded', function() {
+            const chkModal = document.getElementById('chk-address-modal-wrapper');
+            const chkCloseBtn = document.getElementById('chk-address-modal-close');
+            const chkMapEl = document.getElementById('chk-address-map');
+            const chkSearchInput = document.getElementById('chk-address-search-input');
+            const chkSearchResults = document.getElementById('chk-address-search-results');
+            const chkClearBtn = document.getElementById('chk-clear-address-input');
+            const chkFindLocBtn = document.getElementById('chk-find-location-btn');
+            const chkSaveBtn = document.getElementById('chk-save-address-btn');
+
+            let isChkMapInitialized = false;
+            let chkCustomMap = null;
+            let chkCustomMarker = null;
+            let chkLocationData = null;
+
+            chkCloseBtn.addEventListener('click', () => {
+                chkModal.style.display = 'none';
+                toggleAddressFormReadonly(false); // Çarpıdan kapatılırsa manuel düzenlemeye izin ver ve butonu göster
+                if (typeof validateForm === 'function') validateForm();
+            });
+
+            chkClearBtn.addEventListener('click', () => {
+                chkSearchInput.value = '';
+                chkClearBtn.style.display = 'none';
+                chkSearchResults.style.display = 'none';
+                chkFindLocBtn.style.display = 'flex';
+                chkSearchInput.focus();
+            });
+
+            let searchTimeout;
+            chkSearchInput.addEventListener('input', function() {
+                chkClearBtn.style.display = this.value.length > 0 ? 'block' : 'none';
+                chkFindLocBtn.style.display = this.value.length > 0 ? 'none' : 'flex';
+
+                clearTimeout(searchTimeout);
+                const query = this.value.trim();
+                if(query.length < 3) {
+                    chkSearchResults.style.display = 'none';
+                    return;
+                }
+
+                searchTimeout = setTimeout(() => {
+                    fetch('/Home/SearchAddressGoogle?query=' + encodeURIComponent(query))
+                        .then(r => r.json())
+                        .then(data => {
+                            if(data.success && data.results && data.results.length > 0) {
+                                chkSearchResults.innerHTML = '';
+                                data.results.forEach(item => {
+                                    const div = document.createElement('div');
+                                    div.style.cssText = 'padding: 10px 12px; cursor: pointer; border-bottom: 1px solid #f0f0f0; transition: background 0.2s;';
+                                    
+                                    let n = item.neighborhood ? (item.neighborhood.toLowerCase().includes('mah') ? item.neighborhood : item.neighborhood + ' Mah.') : '';
+                                    let s = item.street || item.route || item.avenue || '';
+                                    let sn = item.streetNumber ? 'No: ' + item.streetNumber : '';
+                                    let d = item.district || '';
+                                    let p = item.province || '';
+                                    
+                                    let streetCombined = s;
+                                    if (sn) streetCombined += (streetCombined ? ' ' : '') + sn;
+                                    let regionCombined = d;
+                                    if (p) regionCombined += (regionCombined ? ' / ' : '') + p;
+                                    
+                                    let parts = [];
+                                    if (n) parts.push(n);
+                                    if (streetCombined) parts.push(streetCombined);
+                                    
+                                    let displayAddress = parts.join(', ');
+                                    if (regionCombined) displayAddress += (displayAddress ? ', ' : '') + regionCombined;
+                                    displayAddress = displayAddress || item.detailedAddress || item.formattedAddress || '';
+
+                                    div.innerHTML = '<div style="font-size: 13px; font-weight: 600; color: #333;">' + displayAddress + '</div>';
+                                    div.onmouseover = () => div.style.background = '#f5f5f5';
+                                    div.onmouseout = () => div.style.background = 'white';
+                                    
+                                    div.onclick = () => {
+                                        chkSearchInput.value = displayAddress;
+                                        chkSearchResults.style.display = 'none';
+                                        chkSaveBtn.disabled = false;
+                                        chkClearBtn.style.display = 'block';
+                                        chkFindLocBtn.style.display = 'none';
+
+                                        chkLocationData = {
+                                            lat: item.lat, lon: item.lon, fullAddress: displayAddress,
+                                            neighborhood: item.neighborhood, district: item.district, province: item.province,
+                                            street: item.street || item.route, streetNumber: item.streetNumber, avenue: item.avenue
+                                        };
+
+                                        if(chkCustomMap && chkCustomMarker) {
+                                            const pos = { lat: item.lat, lng: item.lon };
+                                            chkCustomMap.setCenter(pos);
+                                            chkCustomMap.setZoom(17);
+                                            chkCustomMarker.setPosition(pos);
+                                        }
+                                    };
+                                    chkSearchResults.appendChild(div);
+                                });
+                                chkSearchResults.style.display = 'block';
+                            } else {
+                                chkSearchResults.innerHTML = '<div style="padding: 10px; color: #999; font-size: 13px;">Sonuç bulunamadı</div>';
+                                chkSearchResults.style.display = 'block';
+                            }
+                        });
+                }, 500);
+            });
+
+            function checkAndInitChkMap() {
+                if (chkModal.style.display === 'none' || !window.google || !window.google.maps) return;
+
+                if (!isChkMapInitialized && chkMapEl) {
+                    try {
+                        let defaultLoc = { lat: 41.0082, lng: 28.9784 }; 
+                        if (window.foundLocationData && window.foundLocationData.lat) {
+                            defaultLoc = { lat: parseFloat(window.foundLocationData.lat), lng: parseFloat(window.foundLocationData.lon) };
+                            chkLocationData = {...window.foundLocationData};
+                        }
+                        
+                        chkCustomMap = new google.maps.Map(chkMapEl, {
+                            center: defaultLoc, zoom: 16, disableDefaultUI: true, zoomControl: true
+                        });
+                        
+                        chkCustomMarker = new google.maps.Marker({
+                            position: defaultLoc, map: chkCustomMap, draggable: true
+                        });
+
+                        google.maps.event.addListener(chkCustomMarker, 'dragend', function(event) {
+                            const lat = event.latLng.lat();
+                            const lng = event.latLng.lng();
+                            fetch('/Home/ReverseGeocodeGoogle?lat=' + lat + '&lon=' + lng)
+                                .then(r => r.json())
+                                .then(data => {
+                                    if (data.success && data.formattedAddress) {
+                                        chkSearchInput.value = data.formattedAddress;
+                                        chkClearBtn.style.display = 'block';
+                                        chkFindLocBtn.style.display = 'none';
+                                        
+                                        chkLocationData = {
+                                            lat: lat, lon: lng, fullAddress: data.formattedAddress,
+                                            neighborhood: data.neighborhood, street: data.street || data.route,
+                                            streetNumber: data.streetNumber, avenue: data.avenue,
+                                            district: data.district, province: data.province
+                                        };
+                                        chkSaveBtn.disabled = false;
+                                    }
+                                });
+                        });
+                        isChkMapInitialized = true;
+                    } catch(e) {}
+                } else if (isChkMapInitialized && chkCustomMap) {
+                    google.maps.event.trigger(chkCustomMap, 'resize');
+                    let newLoc = { lat: 41.0082, lng: 28.9784 }; // Varsayılan İstanbul konumu
+                    if (window.foundLocationData && window.foundLocationData.lat && window.foundLocationData.lon) {
+                        newLoc = { lat: parseFloat(window.foundLocationData.lat), lng: parseFloat(window.foundLocationData.lon) };
+                        chkLocationData = {...window.foundLocationData}; // Modal'ın kendi konum verisini de güncelle
+                    }
+                    chkCustomMap.setCenter(newLoc);
+                    if (chkCustomMarker) {
+                        chkCustomMarker.setPosition(newLoc);
+                    }
+                }
+            }
+
+            const observer = new MutationObserver(mutations => {
+                mutations.forEach(mutation => {
+                    if (mutation.attributeName === 'style' && chkModal.style.display !== 'none') {
+                        if(window.foundLocationData && window.foundLocationData.fullAddress && !chkLocationData) {
+                            chkSearchInput.value = window.foundLocationData.fullAddress;
+                            chkClearBtn.style.display = 'block';
+                            chkFindLocBtn.style.display = 'none';
+                            chkSaveBtn.disabled = false;
+                        }
+                        setTimeout(checkAndInitChkMap, 150);
+                        setTimeout(checkAndInitChkMap, 500); 
+                    }
+                });
+            });
+            observer.observe(chkModal, { attributes: true, attributeFilter: ['style'] });
+
+            chkFindLocBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                if (navigator.geolocation) {
+                    const originalText = this.innerHTML;
+                    this.innerHTML = '⏳';
+                    this.style.pointerEvents = 'none';
+                    
+                    navigator.geolocation.getCurrentPosition(position => {
+                        const pos = { lat: position.coords.latitude, lng: position.coords.longitude };
+                        if (chkCustomMap && chkCustomMarker) {
+                            chkCustomMap.setCenter(pos);
+                            chkCustomMap.setZoom(17);
+                            chkCustomMarker.setPosition(pos);
+                            fetch('/Home/ReverseGeocodeGoogle?lat=' + pos.lat + '&lon=' + pos.lng)
+                                .then(r => r.json())
+                                .then(data => {
+                                    if (data.success && data.formattedAddress) {
+                                        chkSearchInput.value = data.formattedAddress;
+                                        chkClearBtn.style.display = 'block';
+                                        chkFindLocBtn.style.display = 'none';
+                                        chkLocationData = {
+                                            lat: pos.lat, lon: pos.lng, fullAddress: data.formattedAddress,
+                                            neighborhood: data.neighborhood, street: data.street || data.route,
+                                            streetNumber: data.streetNumber, avenue: data.avenue,
+                                            district: data.district, province: data.province
+                                        };
+                                        chkSaveBtn.disabled = false;
+                                    }
+                                });
+                        }
+                        this.innerHTML = originalText;
+                        this.style.pointerEvents = 'auto';
+                    }, () => {
+                        this.innerHTML = originalText;
+                        this.style.pointerEvents = 'auto';
+                    });
+                }
+            });
+
+            chkSaveBtn.addEventListener('click', function() {
+                chkModal.style.display = 'none';
+                if(chkLocationData) {
+                    // Localstorage ve navbarı hiç ellemeden sadece backend'in okuduğu değeri günceller
+                    window.foundLocationData = chkLocationData; 
+                    checkServiceArea();
+                    
+                    // Mevcut sayfadaki ufak haritayı (map, marker) yeni lokasyona kaydırır
+                    if (typeof map !== 'undefined' && typeof marker !== 'undefined') {
+                        const pos = { lat: parseFloat(chkLocationData.lat), lng: parseFloat(chkLocationData.lon) };
+                        map.setCenter(pos);
+                        marker.setPosition(pos);
+                    }
+                    
+                    // Düzenlenmiş adresi metin olarak ekrana yansıtır
+                    let text = chkLocationData.fullAddress || (chkLocationData.neighborhood ? chkLocationData.neighborhood + ' Mah. ' : '') + (chkLocationData.street || '');
+                    if(chkLocationData.district && !text.includes(chkLocationData.district)) {
+                        text += ", " + chkLocationData.district + (chkLocationData.province ? " / " + chkLocationData.province : "");
+                    }
+                    document.getElementById('map-address-text').innerText = text;
+
+                    toggleAddressFormReadonly(false); // Yeni harita konumu onaylandı, kilidi aç
+                    if(typeof validateForm === 'function') validateForm();
+                }
+            });
+
+            const btnSaveAddressOnly = document.getElementById('btn-save-address-only');
+            if (btnSaveAddressOnly) { // Bu butonun click listener'ı zaten doğru yerdeydi, sadece içindeki alert kaldırıldı.
+                btnSaveAddressOnly.addEventListener('click', function() {
+                    if (btnSaveAddressOnly.disabled) return;
+
+                    // Ekstra Güvenlik Kontrolü: Zorunlu alanlar boş mu?
+                    const requiredFields = ['name', 'surname', 'address-building', 'address-floor', 'address-door'];
+                    let isAnyEmpty = false;
+                    requiredFields.forEach(id => {
+                        const el = document.getElementById(id);
+                        if (el && !el.value.trim()) isAnyEmpty = true;
+                    });
+                    if (isAnyEmpty) {
+                        alert("Lütfen Ad, Soyad, Bina/Apartman, Kat ve Daire gibi tüm zorunlu alanları eksiksiz doldurun.");
+                        return;
+                    }
+
+                    const reqData = {
+                        AddressId: window.currentAddressId,
+                        Name: document.getElementById('name').value,
+                        Surname: document.getElementById('surname').value,
+                        BuildingNo: document.getElementById('address-building').value,
+                        FloorNo: document.getElementById('address-floor').value,
+                        ApartmentNo: document.getElementById('address-door').value,
+                        Company: document.getElementById('address-company').value,
+                        CustomerNote: document.getElementById('order-note').value,
+                        Location: window.foundLocationData ? {
+                            FullAddress: window.foundLocationData.fullAddress || window.foundLocationData.FullAddress,
+                            Province: window.foundLocationData.province || window.foundLocationData.Province,
+                            District: window.foundLocationData.district || window.foundLocationData.District,
+                            Neighborhood: window.foundLocationData.neighborhood || window.foundLocationData.Neighborhood,
+                            Street: window.foundLocationData.street || window.foundLocationData.Street,
+                            Avenue: window.foundLocationData.avenue || window.foundLocationData.Avenue,
+                            Lat: window.foundLocationData.lat || window.foundLocationData.Lat,
+                            Lon: window.foundLocationData.lon || window.foundLocationData.Lon
+                        } : null
+                    };
+                    // alert(reqData.Location.FullAddress); // Kaldırıldı
+                    const originalText = btnSaveAddressOnly.innerText;
+                    btnSaveAddressOnly.innerText = "Kaydediliyor...";
+                    btnSaveAddressOnly.disabled = true;
+
+                    fetch('/Home/SaveAddress', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(reqData)
+                    })
+                    .then(res => res.json())
+                    .then(data => {
+                        if (data.success) {
+                            // Sayfayı yenilemek yerine arayüzü dinamik olarak güncelle
+                            if (data.addresses) {
+                                updateAddressListView(data.addresses);
+                            }
+                            if (data.selectedAddress) {
+                                populateFormWithAddress(data.selectedAddress);
+                            }
+
+                            // Liste görünümüne geç ve formu kilitle
+                            document.getElementById('address-form-view').style.display = 'none';
+                            const listView = document.getElementById('address-list-view');
+                            if (listView) { listView.style.display = 'block'; listView.classList.add('compact'); }
+                            
+                            let toggleBtn = document.getElementById('toggle-address-view');
+                            if (!toggleBtn) {
+                                toggleBtn = document.createElement('a');
+                                toggleBtn.id = 'toggle-address-view';
+                                toggleBtn.href = '#';
+                                toggleBtn.className = 'text-danger small fw-bold text-decoration-none';
+                                const headerDiv = document.querySelector('.p-3.bg-white .d-flex.justify-content-between.align-items-center.mb-3');
+                                if (headerDiv) {
+                                    headerDiv.appendChild(toggleBtn);
+                                }
+                                toggleBtn.addEventListener('click', function(e) {
+                                    e.preventDefault();
+                                    const formView = document.getElementById('address-form-view');
+                                    const lstView = document.getElementById('address-list-view');
+                                    if (formView.style.display === 'block') {
+                                        formView.style.display = 'none';
+                                        lstView.style.display = 'block';
+                                        lstView.classList.add('compact');
+                                        toggleAddressFormReadonly(true);
+                                        this.innerText = 'Kayıtlı Adreslerim';
+                                    } else {
+                                        if (lstView.classList.contains('compact')) {
+                                            lstView.classList.remove('compact');
+                                            this.innerText = 'Gizle';
+                                        } else {
+                                            lstView.classList.add('compact');
+                                            this.innerText = 'Kayıtlı Adreslerim';
+                                        }
+                                    }
+                                    if (typeof validateForm === 'function') validateForm();
+                                });
+                            }
+                            toggleBtn.style.display = 'block';
+                            toggleBtn.innerText = 'Kayıtlı Adreslerim';
+                            
+                            toggleAddressFormReadonly(true);
+
+                            // Ana sipariş butonunu yeniden doğrula
+                            if (typeof validateForm === 'function') validateForm();
+                        } else {
+                            alert(data.message || 'Adres kaydedilirken bir hata oluştu.');
+                        }
+                    })
+                    .catch(err => {
+                        console.error('Adres kaydetme hatası:', err);
+                        alert('Bir hata oluştu. Lütfen tekrar deneyin.',err);
+                    })
+                    .finally(() => {
+                        btnSaveAddressOnly.innerText = originalText;
+                        btnSaveAddressOnly.disabled = false;
+                    });
+                });
+            }
+        });
+
+        // setupValidationListeners fonksiyonunu validateForm global olduğu için basitleştiriyoruz
+        function setupValidationListeners() {
+            const inputs = document.querySelectorAll('.checkout-input');
+            const radios = document.querySelectorAll('.checkout-payment');
+            const btnPlaceOrder = document.getElementById('btn-place-order'); // Yeni değişken adı
+            
+            inputs.forEach(input => { input.addEventListener('input', validateForm); });
+            radios.forEach(radio => { radio.addEventListener('change', validateForm); });
+            document.querySelectorAll('.saved-address-radio').forEach(r => { r.addEventListener('change', validateForm); });
+
+            validateForm(); // Sayfa yüklendiğinde ilk validasyonu yap
+
+            // Siparişi Tamamla Tıklama (setupValidationListeners'dan buraya taşındı)
+            if (btnPlaceOrder) {
+                btnPlaceOrder.addEventListener('click', function () {
+                    if (!btnPlaceOrder.disabled) {
+                        btnPlaceOrder.innerText = "Sipariş İşleniyor...";
+                        btnPlaceOrder.disabled = true;
+
+                        const savedCart = localStorage.getItem('shopping_cart');
+                        let cartItems = [];
+                        if (savedCart) {
+                            try {
+                                let parsedCart = JSON.parse(savedCart);
+                                // Self-repair: Filter out items without ID
+                                cartItems = parsedCart.filter(item => item.restaurantId === restaurantId && item.id && item.id !== 0);
+
+                                if (cartItems.length !== parsedCart.filter(item => item.restaurantId === restaurantId).length) {
+                                    console.warn("Some broken cart items were ignored.");
+                                    // Optionally update localStorage
+                                    let cleanedCart = parsedCart.filter(item => item.id && item.id !== 0);
+                                    localStorage.setItem('shopping_cart', JSON.stringify(cleanedCart));
+                                }
+                            } catch (e) {
+                                console.error(e);
+                            }
+
+                            const listView = document.getElementById('address-list-view');
+                            const isListMode = listView && listView.style.display !== 'none';
+                            const selectedRadio = document.querySelector('.saved-address-radio:checked');
+                            
+                            let reqName = document.getElementById('name').value;
+                            let reqSurname = document.getElementById('surname').value;
+                            let reqBuilding = document.getElementById('address-building').value;
+                            let reqFloor = document.getElementById('address-floor').value;
+                            let reqDoor = document.getElementById('address-door').value;
+                            let reqLoc = window.foundLocationData || null;
+
+                            if (isListMode && selectedRadio) {
+                                let names = (selectedRadio.dataset.name || '').trim().split(' ');
+                                reqName = names[0] || '';
+                                reqSurname = names.slice(1).join(' ') || '';
+                                reqBuilding = selectedRadio.dataset.building;
+                                reqFloor = selectedRadio.dataset.floor;
+                                reqDoor = selectedRadio.dataset.door;
+                                reqLoc = { 
+                                    fullAddress: selectedRadio.dataset.fulladdress,
+                                    province: selectedRadio.dataset.province || "",
+                                    district: selectedRadio.dataset.district || "",
+                                    neighborhood: selectedRadio.dataset.neighborhood || ""
+                                };
+                            }
+
+                            // Sipariş verilerini hazırla ve Backend'e gönder
+                            const requestData = {
+                                restaurantId: restaurantId,
+                                items: cartItems.map(i => ({ menuId: i.id, quantity: i.quantity, price: i.price })),
+                                name: reqName,
+                                surname: reqSurname,
+                                buildingNo: reqBuilding,
+                                floorNo: reqFloor,
+                                apartmentNo: reqDoor,
+                                customerNote: document.getElementById('order-note').value,
+                                company: document.getElementById('address-company').value,
+                                paymentMethod: Array.from(document.querySelectorAll('.checkout-payment')).find(r => r.checked)?.value,
+                                location: reqLoc
+                            };
+
+                            fetch('/Home/PlaceOrder', {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify(requestData)
+                            })
+                                .then(response => response.json())
+                                .then(data => {
+                                    if (data.success) {
+                                        alert(data.message); // Siparişiniz başarıyla alındı.
+                                        localStorage.removeItem('shopping_cart'); // Sepeti sıfırla
+                                        window.location.href = '/Home/Index'; // Ana sayfaya yönlendir
+                                    } else {
+                                        alert('Hata: ' + data.message + '\nDetay: ' + (data.detail || ''));
+                                        btnPlaceOrder.innerText = "Siparişi Tamamla";
+                                        btnPlaceOrder.disabled = false;
+                                    }
+                                })
+                                .catch(err => {
+                                    console.error(err);
+                                    alert('Sipariş işlemi sırasında bir hata oluştu.');
+                                    btnPlaceOrder.innerText = "Siparişi Tamamla";
+                                    btnPlaceOrder.disabled = false;
+                                });
+                        }
+                    }
+                });
+            }
+        }
+
+        function escapeHtml(unsafe) {
+            if (unsafe === null || unsafe === undefined) return '';
+            return unsafe
+                 .toString()
+                 .replace(/&/g, "&amp;")
+                 .replace(/</g, "&lt;")
+                 .replace(/>/g, "&gt;")
+                 .replace(/"/g, "&quot;")
+                 .replace(/'/g, "&#039;");
+        }
+
+        function updateAddressListView(addresses) {
+            const listView = document.getElementById('address-list-view');
+            if (!listView) return;
+
+            let listContainer = listView.querySelector('.list-group');
+            
+            if (!listContainer) {
+                const noAddressMsg = listView.querySelector('p.text-muted');
+                if (noAddressMsg) {
+                    noAddressMsg.remove();
+                }
+                
+                listContainer = document.createElement('div');
+                listContainer.className = 'list-group mb-3';
+                
+                const addNewBtn = document.getElementById('btn-add-new-address');
+                if (addNewBtn) {
+                    listView.insertBefore(listContainer, addNewBtn);
+                } else {
+                    listView.appendChild(listContainer);
+                }
+            }
+
+            listContainer.innerHTML = ''; // Mevcut listeyi temizle
+
+            if (!addresses || addresses.length === 0) {
+                listContainer.remove();
+                const addNewBtn = document.getElementById('btn-add-new-address');
+                const noAddressMsg = document.createElement('p');
+                noAddressMsg.className = 'text-muted small';
+                noAddressMsg.innerText = 'Kayıtlı adresiniz bulunmuyor.';
+                if (addNewBtn) {
+                    listView.insertBefore(noAddressMsg, addNewBtn);
+                } else {
+                    listView.appendChild(noAddressMsg);
+                }
+                const toggleBtn = document.getElementById('toggle-address-view');
+                if (toggleBtn) toggleBtn.style.display = 'none';
+                return;
+            }
+
+            addresses.forEach(addr => {
+                const id = addr.id !== undefined ? addr.id : addr.Id;
+                const isDefault = addr.isDefault === true || addr.IsDefault === true;
+                const customerFullName = addr.customerFullName || addr.CustomerFullName || '';
+                const addressDetail = addr.addressDetail || addr.AddressDetail || '';
+                const buildingNo = addr.buildingNo || addr.BuildingNo || '';
+                const floorNo = addr.floorNo || addr.FloorNo || '';
+                const apartmentNo = addr.apartmentNo || addr.ApartmentNo || '';
+                const provinceName = addr.provinceName || addr.ProvinceName || '';
+                const districtName = addr.districtName || addr.DistrictName || '';
+                const neighborhoodName = addr.neighborhoodName || addr.NeighborhoodName || '';
+                const company = addr.company || addr.Company || '';
+                const customerNote = addr.customerNote || addr.CustomerNote || '';
+                const addressTitle = addr.addressTitle || addr.AddressTitle || 'Kayıtlı Adres';
+                const lat = addr.latitude !== undefined ? addr.latitude : (addr.Latitude || '');
+                const lon = addr.longitude !== undefined ? addr.longitude : (addr.Longitude || '');
+
+                const isChecked = isDefault ? 'checked' : '';
+                const isSelectedClass = isDefault ? 'is-selected-address' : '';
+                const addressHtml = `
+                    <label class="list-group-item d-flex justify-content-between align-items-center py-3 saved-address-item ${isSelectedClass}" style="cursor: pointer;">
+                        <div class="d-flex align-items-start">
+                            <input class="form-check-input flex-shrink-0 me-3 mt-1 saved-address-radio" type="radio" name="selectedSavedAddress" value="${id}" ${isChecked}
+                                data-name="${escapeHtml(customerFullName)}"
+                                data-fulladdress="${escapeHtml(addressDetail)}"
+                                data-building="${escapeHtml(buildingNo)}"
+                                data-floor="${escapeHtml(floorNo)}"
+                                data-door="${escapeHtml(apartmentNo)}"
+                                data-province="${escapeHtml(provinceName)}"
+                                data-district="${escapeHtml(districtName)}" 
+                                data-neighborhood="${escapeHtml(neighborhoodName)}"
+                                data-company="${escapeHtml(company)}"
+                                data-note="${escapeHtml(customerNote)}"
+                                data-lat="${lat}"
+                                data-lon="${lon}">
+                            <div>
+                                <h6 class="mb-1 fw-bold text-dark">${escapeHtml(addressTitle)}</h6>
+                                <p class="mb-1 text-muted small" style="line-height: 1.4;">${escapeHtml(addressDetail)}</p>
+                                <p class="mb-0 text-muted small fw-bold">Bina: <span class="fw-normal">${escapeHtml(buildingNo)}</span> | Kat: <span class="fw-normal">${escapeHtml(floorNo)}</span> | Daire: <span class="fw-normal">${escapeHtml(apartmentNo)}</span></p>
+                            </div>
+                        </div>
+                        <div class="d-flex gap-2 ms-3">
+                            <button type="button" class="btn btn-sm btn-outline-primary d-flex align-items-center justify-content-center" style="width: 32px; height: 32px; border-radius: 8px;" onclick="editSavedAddress(${id}, this); return false;" title="Düzenle">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+                            </button>
+                            <button type="button" class="btn btn-sm btn-outline-danger d-flex align-items-center justify-content-center" style="width: 32px; height: 32px; border-radius: 8px;" onclick="deleteSavedAddress(${id}, this); return false;">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>
+                            </button>
+                        </div>
+                    </label>
+                `;
+                listContainer.insertAdjacentHTML('beforeend', addressHtml);
+            });
+            
+            document.querySelectorAll('.saved-address-radio').forEach(r => {
+                r.addEventListener('change', validateForm);
+            });
+        }
+
+        function populateFormWithAddress(addr) {
+            if (!addr) return;
+
+            const id = addr.id !== undefined ? addr.id : addr.Id;
+            const customerFullName = addr.customerFullName || addr.CustomerFullName || '';
+            const buildingNo = addr.buildingNo || addr.BuildingNo || '';
+            const floorNo = addr.floorNo || addr.FloorNo || '';
+            const apartmentNo = addr.apartmentNo || addr.ApartmentNo || '';
+            const company = addr.company || addr.Company || '';
+            const customerNote = addr.customerNote || addr.CustomerNote || '';
+            const addressDetail = addr.addressDetail || addr.AddressDetail || '';
+            const provinceName = addr.provinceName || addr.ProvinceName || '';
+            const districtName = addr.districtName || addr.DistrictName || '';
+            const neighborhoodName = addr.neighborhoodName || addr.NeighborhoodName || '';
+            const latitude = addr.latitude !== undefined ? addr.latitude : addr.Latitude;
+            const longitude = addr.longitude !== undefined ? addr.longitude : addr.Longitude;
+
+            let names = customerFullName.trim().split(' ');
+            document.getElementById('name').value = names[0] || '';
+            document.getElementById('surname').value = names.slice(1).join(' ') || '';
+            document.getElementById('address-building').value = buildingNo;
+            document.getElementById('address-floor').value = floorNo;
+            document.getElementById('address-door').value = apartmentNo;
+            document.getElementById('address-company').value = company;
+            document.getElementById('map-address-text').innerText = addressDetail;
+            window.currentAddressId = id;
+
+            window.foundLocationData = {
+                fullAddress: addressDetail,
+                province: provinceName, district: districtName, neighborhood: neighborhoodName,
+                lat: latitude, lon: longitude
+            };
+
+            if (map && marker && latitude && longitude) {
+                const pos = { lat: parseFloat(latitude), lng: parseFloat(longitude) };
+                map.setCenter(pos);
+                marker.setPosition(pos);
+            }
+            checkServiceArea();
+        }
+
+        function deleteSavedAddress(addressId, btnElement) {
+            if (!confirm('Bu adresi silmek istediğinize emin misiniz?')) return;
+            
+            fetch('/Home/DeleteAddress?addressId=' + addressId, {
+                method: 'POST'
+            })
+            .then(res => {
+                if (!res.ok) throw new Error('Ağ hatası: ' + res.status);
+                return res.json();
+            })
+            .then(data => {
+                if (data.success) {
+                    const labelItem = btnElement.closest('.list-group-item');
+                    if (labelItem) labelItem.remove(); // Adresi HTML ekranından sil
+                    if (typeof validateForm === 'function') validateForm();
+
+                    // Son adres silindiyse listeyi kapatıp formu aç ve butonu gizle
+                    const listGroup = document.querySelector('.list-group');
+                    if (listGroup && listGroup.querySelectorAll('.list-group-item').length === 0) {
+                        const toggleBtn = document.getElementById('toggle-address-view');
+                        if (toggleBtn) toggleBtn.style.display = 'none';
+                        document.getElementById('address-list-view').style.display = 'none';
+                        document.getElementById('address-form-view').style.display = 'block';
+
+                        document.getElementById('name').value = '';
+                        document.getElementById('surname').value = '';
+                        document.getElementById('address-building').value = '';
+                        document.getElementById('address-floor').value = '';
+                        document.getElementById('address-door').value = '';
+                        document.getElementById('address-company').value = '';
+
+                        // Gerçek canlı GPS konumunu getir
+                        getLiveLocationForCheckout();
+                    }
+                } else {
+                    alert('Hata: ' + data.message);
+                }
+            })
+            .catch(err => { console.error(err); alert('Silme işlemi sırasında bir hata oluştu.'); });
+        }
+    </script>
+
+ @if (ViewBag.CurrentCustomer != null)
+    {
+        var customer = ViewBag.CurrentCustomer;
+
+        // customerAddresses listesinden varsayılan adresi veya en güncel olanı seçiyoruz
+        var defaultAddress = ((IEnumerable<CustomerAddresses>)customer.customerAddresses)
+            ?.OrderByDescending(a => a.IsDefault)
+            ?.Where(a => a.Status == true) // Sadece aktif adresler arasından seçim yap
+            .OrderByDescending(a => a.IsDefault)
+            .ThenByDescending(a => a.UpdatedDate)
+            .FirstOrDefault();
+
+        string fullName = customer.FullName != null ? customer.FullName.ToString() : "";
+        string[] nameParts = fullName.Split(new[] { ' ' }, System.StringSplitOptions.RemoveEmptyEntries);
+        var firstName = nameParts.Length > 0 ? nameParts[0] : "";
+        var lastName = nameParts.Length > 1 ? string.Join(" ", nameParts, 1, nameParts.Length - 1) : "";
+
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                // Müşteri bilgileri
+                var nameInput = document.getElementById('name');
+                if (nameInput) nameInput.value = '@Html.Raw(firstName)';
+
+                var surnameInput = document.getElementById('surname');
+                if (surnameInput) surnameInput.value = '@Html.Raw(lastName)';
+
+                // Adres bilgileri (HATA BURADAYDI: customer yerine defaultAddress kullanılmalı)
+                @if (defaultAddress != null)
+            {
+                <text>
+                    var buildingInput = document.getElementById('address-building');
+                    if (buildingInput) buildingInput.value = '@Html.Raw(defaultAddress.BuildingNo)';
+
+                    var floorInput = document.getElementById('address-floor');
+                    if (floorInput) floorInput.value = '@Html.Raw(defaultAddress.FloorNo)';
+
+                    var aptInput = document.getElementById('address-door');
+                    if (aptInput) aptInput.value = '@Html.Raw(defaultAddress.ApartmentNo)';
+
+                    var companyInput = document.getElementById('address-company');
+                    if (companyInput) companyInput.value = '@Html.Raw(defaultAddress.Company)';
+
+                    // DB'deki varsayılan adresin konumunu haritaya ve arayüze senkronize et
+                    const defaultFullAddress = '@Html.Raw(defaultAddress.AddressDetail)';
+                    const mapAddrText = document.getElementById('map-address-text');
+                    if(mapAddrText) mapAddrText.innerText = defaultFullAddress;
+                    
+                    window.foundLocationData = {
+                        fullAddress: defaultFullAddress,
+                        province: '@Html.Raw(defaultAddress.Province?.name ?? "")',
+                        district: '@Html.Raw(defaultAddress.District?.name ?? "")',
+                        neighborhood: '@Html.Raw(defaultAddress.Neighborhood?.name ?? "")',
+                        lat: @(defaultAddress.Latitude?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "null"),
+                        lon: @(defaultAddress.Longitude?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "null")
+                    };
+
+                    if (typeof map !== 'undefined' && typeof marker !== 'undefined' && window.foundLocationData.lat) {
+                        const pos = { lat: parseFloat(window.foundLocationData.lat), lng: parseFloat(window.foundLocationData.lon) };
+                        map.setCenter(pos);
+                        marker.setPosition(pos);
+                    }
+                    checkServiceArea();
+                </text>
+            }
+            else
+            {
+                <text>
+                    toggleAddressFormReadonly(false); // Hiç kayıtlı adres yoksa yeni adres girileceği için kilidi kaldır
+                    setTimeout(function() {
+                        if (!localStorage.getItem('selectedAddressData')) {
+                            getLiveLocationForCheckout();
+                        }
+                    }, 500);
+                </text>
+            }
+
+                // Eğer sayfa yüklendiğinde validasyon fonksiyonunuz varsa tetikleyin
+                if (typeof validateForm === "function") validateForm();
+            });
+        </script>
+    }
+    else
+    {
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                toggleAddressFormReadonly(false); // Ziyaretçi kullanıcılarda form kilidini kaldır
+                setTimeout(function() {
+                    if (!localStorage.getItem('selectedAddressData')) {
+                        getLiveLocationForCheckout();
+                    }
+                }, 500);
+            });
+        </script>
+    }
+}

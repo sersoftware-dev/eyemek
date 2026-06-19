@@ -1,0 +1,118 @@
+@model EyemekpazariCore.Models.MyOrderDto
+
+<div class="card mb-3 shadow-sm border-0" style="border-radius: 12px; border: 1px solid #e0e0e0 !important;">
+    <div class="card-body">
+        <div class="row">
+            <!-- Left Side: Image -->
+            <div class="col-md-2 col-4 d-flex align-items-center justify-content-center">
+                @{
+                    var firstImage = Model.Items.FirstOrDefault(i => !string.IsNullOrEmpty(i.ImagePath))?.ImagePath;
+                    if (string.IsNullOrEmpty(firstImage))
+                    {
+                        firstImage = "/img/logo-placeholder-ys.svg"; // Fallback
+                    }
+                    else if (!firstImage.StartsWith("/") && !firstImage.StartsWith("http"))
+                    {
+                        firstImage = "/" + firstImage;
+                    }
+                }
+                <img src="@firstImage" class="img-fluid rounded" alt="Sipariş Resmi" style="max-height: 90px; object-fit: cover;">
+            </div>
+
+            <!-- Middle: Order Details -->
+            <div class="col-md-8 col-8">
+                <div class="d-flex justify-content-between align-items-start">
+                    <span class="card-title fw-bold mb-1 text-dark fs-5">@Model.RestaurantName</span>
+                    <span class="fw-bold text-dark mb-0 d-md-none fs-5">@Model.TotalPrice.ToString("C2")</span>
+                </div>
+                <p class="text-dark mb-1" style="font-size: 0.95rem;">
+                    <strong class="text-dark">Sipariş No :</strong> #000@(Model.OrderId)
+                </p>
+                <p class="mb-1 text-dark" style="font-size: 0.9rem;">
+                    <strong class="text-dark">Sipariş Durumu:</strong>
+                    <span id="order-status-@Model.OrderId" class="fw-bold text-dark">@(Model.OrderStatusName)</span>
+                </p>
+                <div class="d-flex mb-1" style="font-size: 0.95rem;">
+                    <strong class="text-dark me-1" style="white-space: nowrap;">Teslimat Adresi:</strong>
+                    <div>
+                        <span class="text-dark">@Model.DeliveryAddress</span>
+                        @if (!string.IsNullOrEmpty(Model.DistrictName) && !string.IsNullOrEmpty(Model.ProvinceName))
+                        {
+                            <div class="text-dark opacity-75" style="font-size: 0.9em;">@Model.DistrictName / @Model.ProvinceName</div>
+                        }
+                    </div>
+                </div>
+                @if (!string.IsNullOrEmpty(Model.CustomerNote))
+                {
+                    <p class="mb-0 text-dark" style="font-size: 0.9rem;">
+                        <strong class="text-dark">Kuryeye Not:</strong> <span class="fst-italic">@Model.CustomerNote</span>
+                    </p>
+                }
+            </div>
+
+            <!-- Right Side: Price (Desktop) -->
+            <div class="col-md-2 d-none d-md-flex flex-column justify-content-start text-end">
+                <span class="fw-bold text-dark fs-5">@Model.TotalPrice.ToString("C2")</span>
+            </div>
+        </div>
+
+        <hr class="my-3" style="border-color: #ddd;"/>
+
+        <!-- Toggle Button for Details -->
+        <div class="text-start">
+            <button class="btn btn-link p-0 text-decoration-none fw-bold text-dark" type="button" data-bs-toggle="collapse" data-bs-target="#orderDetails-@Model.OrderId" aria-expanded="false" aria-controls="orderDetails-@Model.OrderId" style="font-size: 0.95rem;">
+                Ayrıntılı Gör
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ms-1">
+                    <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
+            </button>
+        </div>
+
+        <!-- Collapsible Details Section -->
+        <div class="collapse mt-3" id="orderDetails-@Model.OrderId">
+            <div class="card card-body border-0" style="border-radius: 8px; background-color: #f8f9fa;">
+                <div class="d-flex justify-content-between align-items-center mb-3 border-bottom pb-2">
+                    <div id="status-info-left-@Model.OrderId">
+                        @if (Model.OrderStatusId >= 1 && Model.OrderStatusId <= 3)
+                        {
+                            @if (!string.IsNullOrEmpty(Model.RestaurantPhone))
+                            {
+                                <p class="mb-1 fw-bold text-dark" style="font-size: 0.95rem;">İptal İçin Arayın</p>
+                                <p id="restaurant-phone-@Model.OrderId" class="mb-0 fw-bold text-dark fs-5">@Model.RestaurantPhone</p>
+                            }
+                        }
+                        else if (Model.OrderStatusId == 4 || Model.OrderStatusId == 5)
+                        {
+                            <p class="mb-1 fw-bold text-dark" style="font-size: 0.95rem;">@(Model.OrderStatusId == 4 ? "Teslim Zamanı" : "İptal Zamanı")</p>
+                            <p class="mb-0 text-dark" style="font-size: 0.9rem;">@(Model.FinalStatusDate?.ToString("dd.MM.yyyy HH:mm") ?? "-")</p>
+                        }
+                    </div>
+                    <div class="text-end">
+                        <p class="mb-1 fw-bold text-dark" style="font-size: 0.9rem;">Sipariş Zamanı</p>
+                        <p class="mb-0 text-dark" style="font-size: 0.9rem;">@Model.CreatedDate.ToString("dd.MM.yyyy HH:mm")</p>
+                    </div>
+                </div>
+
+                <h6 class="fw-bold mb-3 text-dark" style="font-size: 1rem;">Sipariş İçeriği</h6>
+                <ul class="list-group list-group-flush">
+                    @foreach (var item in Model.Items)
+                    {
+                        <li class="list-group-item bg-transparent border-0 px-0 py-2">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <span class="fw-bold text-dark" style="font-size: 0.95rem;">@item.Quantity x @item.MenuName</span>
+                                    @if (!string.IsNullOrEmpty(item.MenuDescription))
+                                    {
+                                        <p class="text-dark opacity-75 mb-0 mt-1 item-desc" style="font-size: 0.9rem; cursor: pointer; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;" onclick="if(this.style.display === 'block') { this.style.display = '-webkit-box'; this.style.webkitLineClamp = '1'; } else { this.style.display = 'block'; this.style.webkitLineClamp = 'unset'; }">
+                                            @item.MenuDescription
+                                        </p>
+                                    }
+                                </div>
+                            </div>
+                        </li>
+                    }
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>

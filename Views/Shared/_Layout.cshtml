@@ -1,0 +1,1445 @@
+@using Microsoft.AspNetCore.Http
+@inject IHttpContextAccessor HttpContextAccessor
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    @inject Microsoft.Extensions.Configuration.IConfiguration Configuration
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - EyemekpazariCore</title>
+    <script src="~/js/jquery-3.6.0.min.js"></script>
+    <script src="~/js/bootstrap.bundle.min.js"></script>    
+    <script>
+        window.initGoogleMaps = function () {
+            console.log('Google Maps API loaded successfully');
+            window.googleMapsLoaded = true;
+        };
+    </script>
+    <script src="~/js/vendor-list-microfrontend-6abb051e.af756e972457d52aba22.js"></script>
+    <script src="~/js/vendor-list-microfrontend-6d7c0367.fd44ef29bdc230a4f3f1.js"></script>
+    <script src="https://maps.googleapis.com/maps/api/js?key=@Configuration["GoogleMaps:ApiKey"]&libraries=places&callback=initGoogleMaps"></script>
+    <script src="~/js/site.js"></script>
+    <!-- CSS Files -->
+    <link rel="stylesheet" href="~/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/Site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/EyemekpazariCore.styles.css" asp-append-version="true" />
+
+    <link rel="stylesheet" type="text/css" href="~/css/vendor-list-microfrontend-6abb051e.af756e972457d52aba22.css" />
+    <link rel="stylesheet" type="text/css" href="~/css/vendor-list-microfrontend-6d7c0367.fd44ef29bdc230a4f3f1.css" />
+    <link rel="stylesheet" type="text/css" href="~/css/utility-classes-21e34b40.4713d8290e5db94e8aa1.css" />
+    <link rel="stylesheet" type="text/css" href="~/css/style.css" />
+    <link rel="stylesheet" type="text/css" href="~/css/help-center.0fc909e80b2887fe84e0.css" />
+    <link rel="stylesheet" type="text/css" href="~/css/custom_theme.css" />
+    <link rel="stylesheet" href="~/css/tailwind.css"/>
+    <style>
+        :root {
+            --colorBrandGrayedout: rgb(235, 124, 163);
+            --colorBrandPrimaryDark: #00C26A;
+            --colorBrandHighlightLvl1: #FFE6EE;
+            --colorLinearGradient1: #FA0050;
+            --colorLinearGradient2: #92002F;
+            --colorRatingHighlight: rgb(94, 255, 182);
+            --colorRatingTagText: #333333;
+            --colorDealTertiary: #5effb6;
+            --bdsColorSurfaceLoyaltyLow: #fcf3e3;
+            --bdsColorSurfaceInteractionDisabled: #dcdcdc;
+            --bdsColorSurfaceSkeleton: #ebebeb;
+            --bdsColorSurfaceSkeletonHighlighted: #ffffff;
+            --bdsColorSurfaceTagPrimaryPressed: #cd0042;
+            --bdsColorSurfaceTagNeutral: #1A1A1A;
+            --bdsColorSurfaceTagSecondaryPressed: #FCE5F1;
+            --bdsColorSurfaceProPressed: #ea004b;
+            --bdsColorSurfaceProLowPressed: #feccdc;
+            --bdsColorSurfaceProGradientLow: linear-gradient(180deg, #FDF2F5 0%, #ffffff 100%);
+            --bdsColorSurfacePopularPressed: #cd0042;
+            --bdsColorSurfaceInformationLowPressed: #ebebeb;
+            --bdsColorSurfaceErrorLowPressed: #FFE2DB;
+            --bdsColorSurfaceSuccessPressed: #006236;
+            --bdsColorSurfaceBestCityPressed: #cd0042;
+            --bdsColorSurfacePromobanner: #ea004b;
+            --bdsColorSurfacePromobannerLow: #FDF2F5;
+            --bdsColorSurfacePromobannerPro: #d70f64;
+            --bdsColorSurfaceBrandPrimaryLowGradientStart: #FDF2F5;
+            --bdsColorSurfaceBrandPrimaryLowGradientEnd: #ffffff;
+            --bdsColorSurfaceBrandPrimaryLowGradient: linear-gradient(180deg, #FDF2F5 0%, #ffffff 100%);
+            --bdsColorSurfaceDealLowGradientStart: #d2ffeb;
+            --bdsColorSurfaceDealLowGradientEnd: rgba(210, 255, 235, 0);
+            --bdsColorSurfaceDealLowGradient: linear-gradient(180deg, #d2ffeb, rgba(#d2ffeb, 0));
+            --bdsColorSurfaceSupervendorLow: #FDF2F5;
+            --bdsColorSurfaceSupervendorLowPressed: #FCE5F1;
+            --bdsColorSurfaceSupervendorLowShimmer: #FAEBD1;
+            --bdsColorSurfaceExternalbrandSgroupLow: #ffffff;
+            --bdsColorSurfaceNotification: #ea004b;
+            --bdsColorSurfaceNotificationReversed: #ffffff;
+            --bdsColorSurfaceAccentLowGradientStart: #FFF0F5;
+            --bdsColorSurfaceAccentLowGradientEnd: #ffffff;
+            --bdsColorSurfaceAccentLowGradient: linear-gradient(180deg, #FFF0F5 0%, #ffffff 100%);
+            --bdsColorSurfaceNeutralGradientStart: #f7f7f7;
+            --bdsColorSurfaceNeutralGradientEnd: rgba(247, 247, 247, 0);
+            --bdsColorSurfaceNeutralGradient: linear-gradient(180deg, #f7f7f7 0%, rgba(#f7f7f7, 0) 100%);
+            --bdsColorIconLoyaltyLow: #f6daaa;
+            --bdsColorIconLoyalty: #945C07;
+            --bdsColorIconPromobanner: #ffffff;
+            --bdsColorIconPromobannerOnLow: #cd0042;
+            --bdsColorIconSupervendor: #ea004b;
+            --bdsColorIconPromobannerOnPro: #ffffff;
+            --bdsColorIconExternalbrandSgroupLow: #ffffff;
+            --bdsColorIconPopular: #ff6240;
+            --bdsColorBorderLoyaltyLow: #FAEBD1;
+            --bdsColorBorderLoyalty: #945C07;
+            --bdsColorBorderExternalbrandSgroupLow: #ffffff;
+            --bdsColorBorderDivider: #ebebeb;
+            --bdsColorBorderDividerLow: #f7f7f7;
+            --bdsColorBorderDividerReversed: rgba(255, 255, 255, 0.30);
+            --bdsColorTextLoyalty: #945C07;
+            --bdsColorTextPromobanner: #ffffff;
+            --bdsColorTextPromobannerOnLow: #cd0042;
+            --bdsColorTextPromobannerOnPro: #ffffff;
+            --bdsColorTextNotification: #ffffff;
+            --bdsColorTextNotificationReversed: #ea004b;
+            --bdsColorTextTagOnNeutral: #ffffff;
+            --bdsStrokeStatic: 0.5px;
+            --bdsStrokeInteractiveSubtle: 0.5px;
+            --bdsStrokeDivider: 1px;
+            --bdsStrokeElevated: 1px;
+            --bdsStrokeInput: 1px;
+            --bdsStrokeInputFocus: 1.5px;
+            --bdsStrokeInteractive: 1px;
+            --bdsStrokeSelection: 1.5px;
+            --bdsStrokeIcon: 1.5px;
+            --bdsStrokeInteractiveHover: 1.5px;
+            --bdsStrokeInteractiveFocus: 2px;
+            --bdsStrokeNavigation: 4px;
+            --colorNeutralPrimary: #333333;
+            --colorNeutralSecondary: #707070;
+            --colorNeutralInactive: #cacaca;
+            --colorNeutralBorder: #dcdcdc;
+            --colorNeutralDivider: #ebebeb;
+            --colorNeutralSurface: #f7f7f7;
+            --colorWhite: #ffffff;
+            --colorTransparent: rgba(255, 255, 255, 0);
+            --colorInteractionPrimary: #ea004b;
+            --colorInteractionSecondary: #333333;
+            --colorInteractionSecondaryHover: #1A1A1A;
+            --colorInteractionSecondaryHighlight: #f7f7f7;
+            --colorInteractionSecondaryBorder: #dcdcdc;
+            --colorInteractionSecondaryFeedback: #f7f7f7;
+            --colorInteractionSecondaryInactive: #707070;
+            --colorInteractionSecondarySelected: #1A1A1A;
+            --colorInteractionTertiary: #ff75a1;
+            --colorInteractionPrimaryHover: #cd0042;
+            --colorInteractionPrimaryFeedback: #FDF2F5;
+            --colorOnInteractionPrimary: #ffffff;
+            --colorOnInteractionPrimaryHover: #ffffff;
+            --colorOnInteractionSecondary: #333333;
+            --colorOnInteractionSecondaryHover: #1A1A1A;
+            --colorInteractionBackgroundHover: #FDF2F5;
+            --colorInteractionFocus: #fa0050;
+            --colorInteractionFocusReversed: #FDF2F5;
+            --colorInteractionReversedWhiteOpacity15: rgba(255, 255, 255, 0.15);
+            --colorInteractionReversedWhiteOpacity30: rgba(255, 255, 255, 0.30);
+            --colorInteractionReversedWhiteOpacity50: rgba(255, 255, 255, 0.50);
+            --colorInteractionDisabled: #dcdcdc;
+            --colorOnInteractionDisabled: #cacaca;
+            --colorBrandPrimary: #fa0050;
+            --colorBrandSecondary: #5effb6;
+            --colorBrandDark: #00c26a;
+            --colorBrandHighlight: #FDF2F5;
+            --colorGradientDark: #ea004b;
+            --colorGradientLight: #fa0050;
+            --colorGradientBrand: linear-gradient(90deg, #ea004b 0%, #fa0050 100%);
+            --colorInformation: #333333;
+            --colorError: #c72300;
+            --colorSuccess: #008348;
+            --colorWarning: #eeb555;
+            --colorInformationHighlight: #ebebeb;
+            --colorErrorHighlight: #FFE2DB;
+            --colorSuccessHighlight: #C2F4DE;
+            --colorWarningHighlight: #FAEBD1;
+            --colorSuccessGradientTop: #ebfff6;
+            --colorSuccessGradientBottom: rgba(235, 255, 246, 0);
+            --colorSuccessGradient: linear-gradient(90deg, #ebfff6, rgba(#ebfff6, 0));
+            --colorDealHighlightLvl1: #d2ffeb;
+            --colorDealHighlightLvl2: #94ffce;
+            --colorDealSecondary: #00c26a;
+            --colorDealPrimary: #007942;
+            --colorDealTextOnWhite: #007942;
+            --colorDealBannerText: #007942;
+            --colorPriceEmphasis: #333333;
+            --colorRating: #ea004b;
+            --colorRatingBackground: #10ff93;
+            --colorRatingFeedbackBackground: #FDF2F5;
+            --colorRatingFeedbackActive: #ea004b;
+            --colorRatingOutline: #ea004b;
+            --deprecatedColorPopularIcon: #ea004b;
+            --deprecatedColorTagBestCityBackground: #ea004b;
+            --deprecatedColorTagBestCityText: #ffffff;
+            --deprecatedColorInteractionTextHover: #cd0042;
+            --deprecatedColorInfoBannerCta: #ea004b;
+            --deprecatedColorExpTimerBgCover: #cd0042;
+            --deprecatedColorExpTimerDigitCover: #ffffff;
+            --deprecatedColorTier3SubtitleText: #ffffff;
+            --deprecatedColorTiersSubtitleText: #ffffff;
+            --deprecatedColorTier1Tile: #D43586;
+            --deprecatedColorTier2Tile: #cd0042;
+            --deprecatedColorTier3Tile: #008348;
+            --deprecatedColorHowItWorksText: #333333;
+            --deprecatedColorHowItWorksIconBg: #cd0042;
+            --deprecatedColorTimerDigit: #ffffff;
+            --deprecatedColorNextTiersText: #ffffff;
+            --deprecatedColorNextTier3Text: #ffffff;
+            --deprecatedColorDefaultTier: #ffffff;
+            --deprecatedColorRdpSheetTier1: #D43586;
+            --deprecatedColorRdpSheetTier2: #cd0042;
+            --deprecatedColorRdpSheetTier3: #008348;
+            --deprecatedColorRdpSheetTier4: #ff6240;
+            --deprecatedColorStarBgTier1: #D43586;
+            --deprecatedColorStarBgTier2: #cd0042;
+            --deprecatedColorStarBgTier3: #008348;
+            --deprecatedColorRdpSheetTierTextBg1: #FFF0F5;
+            --deprecatedColorRdpSheetTierTextBg2: #FDF2F5;
+            --deprecatedColorRdpSheetTierTextBg3: #008348;
+            --deprecatedColorRdpSheetTierTextBg4: #dcdcdc;
+            --deprecatedColorNextTier1Rdp: #970b46;
+            --deprecatedColorNextTier2Rdp: #cd0042;
+            --deprecatedColorNextTier3Rdp: #ffffff;
+            --deprecatedColorNextTier4Rdp: #707070;
+            --deprecatedColorPopupText: #ffffff;
+            --deprecatedColorExpDealBg: #cd0042;
+            --deprecatedColorExpDealText: #ffffff;
+            --deprecatedColorExpStarBgDefault: #dcdcdc;
+            --deprecatedColorExpStarBgActive: #ea004b;
+            --deprecatedColorExpFooterTextDefault: #707070;
+            --deprecatedColorExpFooterTextActive: #ea004b;
+            --deprecatedColorExpTimerContainer: #cd0042;
+            --deprecatedColorExpFooterTimerBg: #ea004b;
+            --deprecatedColorExpFooterTimerDigit: #ffffff;
+            --deprecatedColorExp2DiscountBg: #2442AF;
+            --deprecatedColorSpecial1: #FCE5F1;
+            --deprecatedColorSpecial2: #feccdc;
+            --deprecatedColorSpecial3: #ff75a1;
+            --deprecatedColorSpecial4: #f7f7f7;
+            --deprecatedColorSpecial5: #ff75b0;
+            --deprecatedColorSpecial6: #ff2b85;
+            --deprecatedColorSpecial7: #333333;
+            --deprecatedColorProMemberHoverBackground: #feccdc;
+            --deprecatedColorProMemberTextActive: #92002f;
+            --deprecatedColorDiscountHoverBackground: #feccdc;
+            --deprecatedColorDiscountTextActive: #92002f;
+            --deprecatedColorLoyaltyHoverBackground: #cd0042;
+            --deprecatedColorLoyaltyTextIdle: #ffffff;
+            --deprecatedColorLoyaltyTextActive: #ffffff;
+            --deprecatedColorLoyaltyIcon: #ffffff;
+            --deprecatedColorProHoverBackground: #ebebeb;
+            --deprecatedColorProTextActive: #cd0042;
+            --deprecatedColorIlluSecondaryDark: #00c26a;
+            --deprecatedColorIlluSecondary75: #92002f;
+            --deprecatedColorIlluSecondary50: #ff2b85;
+            --deprecatedColorIlluSecondary30: #feccdc;
+            --deprecatedColorIlluSecondary20: #FCE5F1;
+            --deprecatedColorIlluSecondary15: #94ffce;
+            --deprecatedColorIlluSecondary10: #333333;
+            --deprecatedColorTileNavigationPrimary800: #fa0050;
+            --deprecatedColorTileNavigationPrimary700: #ff2b85;
+            --deprecatedColorTileNavigationPrimary600: #ff2b85;
+            --deprecatedColorTileNavigationPrimary500: #ff2b85;
+            --deprecatedColorTileListPrimary400: #FFF0F5;
+            --deprecatedColorTileListPrimary300: #FFF0F5;
+            --deprecatedColorTileListPrimary200: #FCE5F1;
+            --deprecatedColorTileListPrimary100: #FCE5F1;
+            --deprecatedColorTileNavigationSecondary800: #fa0050;
+            --deprecatedColorTileNavigationSecondary700: #ff2b85;
+            --deprecatedColorTileNavigationSecondary600: #ff2b85;
+            --deprecatedColorTileNavigationSecondary500: #ff2b85;
+            --deprecatedColorTileListSecondary400: #FCE5F1;
+            --deprecatedColorTileListSecondary300: #FFF0F5;
+            --deprecatedColorTileListSecondary200: #FFF0F5;
+            --deprecatedColorTileListSecondary100: #FCE5F1;
+            --deprecatedColorTileNavigationTertiary800: #fa0050;
+            --deprecatedColorTileNavigationTertiary700: #ff2b85;
+            --deprecatedColorTileNavigationTertiary600: #ff2b85;
+            --deprecatedColorTileNavigationTertiary500: #ff2b85;
+            --deprecatedColorTileListTertiary400: #FCE5F1;
+            --deprecatedColorTileListTertiary300: #FCE5F1;
+            --deprecatedColorTileListTertiary200: #FFF0F5;
+            --deprecatedColorTileListTertiary100: #FFF0F5;
+            --colorProPrimary: #fa0050;
+            --colorProGradientStart: #ea004b;
+            --colorProGradientEnd: #cd0042;
+            --colorProGradient: linear-gradient(90deg, #ea004b 0%, #cd0042 100%);
+            --colorProDealHighlight1: #FDF2F5;
+            --colorProDealHighlight2: #FCE5F1;
+            --colorProDealHighlight3: #feccdc;
+            --colorProDealHighlight4: #ff75a1;
+            --colorOnProHighlight: #cd0042;
+            --colorTagDealBackground: #ea004b;
+            --colorTagDealText: #ffffff;
+            --colorRatingLightTagIcon: #ffffff;
+            --colorRatingLightTagText: #ffffff;
+            --colorTagPrimaryText: #ffffff;
+            --colorTagPrimaryBackground: #ea004b;
+            --colorPopularHighlight: #ea004b;
+            --colorPopularTagText: #ffffff;
+            --colorPopularTagIcon: #ffffff;
+            --colorTagSponsoredBackground: rgba(26, 26, 26, 0.64);
+            --colorTagSuccessText: #ffffff;
+            --colorTagSecondaryText: #cd0042;
+            --colorTagSecondaryBackground: #FDF2F5;
+            --colorTagDietaryVegan: #008348;
+            --colorTagDietaryVeganBackground: #ebfff6;
+            --colorTagDietaryVegetarian: #008348;
+            --colorTagDietaryVegetarianBackground: #ebfff6;
+            --colorTagDietarySpicy: #c72300;
+            --colorTagDietarySpicyBackground: #ffebe7;
+            --colorTagDietaryKids: #d70f64;
+            --colorTagDietaryKidsBackground: #FDF2F5;
+            --colorDark4: rgba(26, 26, 26, 0.04);
+            --colorDark64: rgba(26, 26, 26, 0.64);
+            --colorDark80: rgba(26, 26, 26, 0.8);
+            --colorLight80: rgba(255, 255, 255, 0.8);
+            --colorLight56: rgba(255, 255, 255, 0.56);
+            --colorAltScreenSurface: #ffffff;
+            --colorSurfaceGradientTop: #FDF2F5;
+            --colorSurfaceGradientBottom: rgba(253, 242, 245, 0);
+            --colorSurfaceGradient: linear-gradient(180deg, #FDF2F5 0%, rgba(#FDF2F5, 0) 100%);
+            --colorItemModifierRequiredBackground: #FDF2F5;
+            --colorItemModifierRequiredHover: #feccdc;
+            --colorItemModifierRequiredPopular: #ff75a1;
+            --colorSocialMediaFacebook: #1877F2;
+            --colorSocialMediaFacebookHover: #1364CE;
+            --colorFocusRingLight: #B2E2F0;
+            --colorFocusRingDark: #0067A0;
+            --colorMainText: #cd0042;
+            --colorTimerBg: #cd0042;
+            --colorGenericBg: #FDF2F5;
+            --colorExp2GenericBg: #FDF2F5;
+            --colorTabsquarePrimary: #333333;
+            --colorYuuPrimary: #307FE2;
+            --colorKlarnaPink: #FFA8CD;
+            --colorKlarnaOffWhite: #F9F8F5;
+            --colorKlarnaBlack: #0B051D;
+            --colorSgroupPrimary: #ffffff;
+            --bdsCornerRadiusBase: 8px;
+            --bdsCornerRadiusContainer: 8px;
+            --bdsCornerRadiusContainerPressed: 12px;
+            --bdsCornerRadiusContainerEdge: 16px;
+            --bdsCornerRadiusMedia: 12px;
+            --bdsCornerRadiusOverlay: 16px;
+            --bdsCornerRadiusButton: 8px;
+            --bdsCornerRadiusButtonPressed: 12px;
+            --bdsCornerRadiusBasePressed: 12px;
+            --bdsCornerRadiusFieldPressed: 16px;
+            --bdsCornerRadiusField: 12px;
+            --bdsCornerRadiusSwitch: 8px;
+            --bdsCornerRadiusPill: 9999px;
+            --bdsCornerRadiusMini: 4px;
+            --bdsCornerRadiusCircle: 9999px;
+            --bdsTypographyBgLargeFontFamily: 'Open Sans';
+            --bdsTypographyBgLargeFontSize: 10rem;
+            --bdsTypographyBgLargeFontWeight: 700;
+            --bdsTypographyBgLargeLineHeight: 1.3;
+            --bdsTypographyBgMediumFontFamily: 'Open Sans';
+            --bdsTypographyBgMediumFontSize: 7.5rem;
+            --bdsTypographyBgMediumFontWeight: 700;
+            --bdsTypographyBgMediumLineHeight: 1.3;
+            --bdsTypographyBgSmallFontFamily: 'Open Sans';
+            --bdsTypographyBgSmallFontSize: 5rem;
+            --bdsTypographyBgSmallFontWeight: 700;
+            --bdsTypographyBgSmallLineHeight: 1.3;
+            --bdsTypographyTitleXxlargeFontFamily: 'Open Sans';
+            --bdsTypographyTitleXxlargeFontSize: 2.5rem;
+            --bdsTypographyTitleXxlargeFontWeight: 400;
+            --bdsTypographyTitleXxlargeLineHeight: 1.3;
+            --bdsTypographyTitleXlargeFontFamily: 'Open Sans';
+            --bdsTypographyTitleXlargeFontSize: 2rem;
+            --bdsTypographyTitleXlargeFontWeight: 600;
+            --bdsTypographyTitleXlargeLineHeight: 1.3125;
+            --bdsTypographyTitleXlargeSecondaryFontFamily: 'Open Sans';
+            --bdsTypographyTitleXlargeSecondaryFontSize: 2rem;
+            --bdsTypographyTitleXlargeSecondaryFontWeight: 400;
+            --bdsTypographyTitleXlargeSecondaryLineHeight: 1.3125;
+            --bdsTypographyTitleLargeFontFamily: 'Open Sans';
+            --bdsTypographyTitleLargeFontSize: 1.5rem;
+            --bdsTypographyTitleLargeFontWeight: 700;
+            --bdsTypographyTitleLargeLineHeight: 1.333333333;
+            --bdsTypographyTitleLargeSecondaryFontFamily: 'Open Sans';
+            --bdsTypographyTitleLargeSecondaryFontSize: 1.5rem;
+            --bdsTypographyTitleLargeSecondaryFontWeight: 400;
+            --bdsTypographyTitleLargeSecondaryLineHeight: 1.333333333;
+            --bdsTypographyTitleMediumFontFamily: 'Open Sans';
+            --bdsTypographyTitleMediumFontSize: 1.125rem;
+            --bdsTypographyTitleMediumFontWeight: 700;
+            --bdsTypographyTitleMediumLineHeight: 1.555555556;
+            --bdsTypographyTitleMediumSecondaryFontFamily: 'Open Sans';
+            --bdsTypographyTitleMediumSecondaryFontSize: 1.125rem;
+            --bdsTypographyTitleMediumSecondaryFontWeight: 400;
+            --bdsTypographyTitleMediumSecondaryLineHeight: 1.555555556;
+            --bdsTypographyTitleSmallFontFamily: 'Open Sans';
+            --bdsTypographyTitleSmallFontSize: 1rem;
+            --bdsTypographyTitleSmallFontWeight: 600;
+            --bdsTypographyTitleSmallLineHeight: 1.5;
+            --bdsTypographyLabelLargeFontFamily: 'Open Sans';
+            --bdsTypographyLabelLargeFontSize: 1rem;
+            --bdsTypographyLabelLargeFontWeight: 600;
+            --bdsTypographyLabelLargeLineHeight: 1.5;
+            --bdsTypographyLabelMediumFontFamily: 'Open Sans';
+            --bdsTypographyLabelMediumFontSize: 0.875rem;
+            --bdsTypographyLabelMediumFontWeight: 600;
+            --bdsTypographyLabelMediumLineHeight: 1.571428571;
+            --bdsTypographyLabelSmallFontFamily: 'Open Sans';
+            --bdsTypographyLabelSmallFontSize: 0.75rem;
+            --bdsTypographyLabelSmallFontWeight: 600;
+            --bdsTypographyLabelSmallLineHeight: 1.5;
+            --bdsTypographyLabelSmallSecondaryFontFamily: 'Open Sans';
+            --bdsTypographyLabelSmallSecondaryFontSize: 0.75rem;
+            --bdsTypographyLabelSmallSecondaryFontWeight: 400;
+            --bdsTypographyLabelSmallSecondaryLineHeight: 1.5;
+            --bdsTypographyLabelXsmallFontFamily: 'Open Sans';
+            --bdsTypographyLabelXsmallFontSize: 0.625rem;
+            --bdsTypographyLabelXsmallFontWeight: 600;
+            --bdsTypographyLabelXsmallLineHeight: 1.6;
+            --bdsTypographyParagraphMediumFontFamily: 'Open Sans';
+            --bdsTypographyParagraphMediumFontSize: 1rem;
+            --bdsTypographyParagraphMediumFontWeight: 400;
+            --bdsTypographyParagraphMediumLineHeight: 1.5;
+            --bdsTypographyParagraphSmallFontFamily: 'Open Sans';
+            --bdsTypographyParagraphSmallFontSize: 0.875rem;
+            --bdsTypographyParagraphSmallFontWeight: 400;
+            --bdsTypographyParagraphSmallLineHeight: 1.571428571;
+            --bdsTypographyParagraphXsmallFontFamily: 'Open Sans';
+            --bdsTypographyParagraphXsmallFontSize: 0.75rem;
+            --bdsTypographyParagraphXsmallFontWeight: 600;
+            --bdsTypographyParagraphXsmallLineHeight: 1.833333333;
+            --bdsTypographyParagraphXsmallSecondaryFontFamily: 'Open Sans';
+            --bdsTypographyParagraphXsmallSecondaryFontSize: 0.75rem;
+            --bdsTypographyParagraphXsmallSecondaryFontWeight: 400;
+            --bdsTypographyParagraphXsmallSecondaryLineHeight: 1.833333333;
+            --bdsTypographyRibbonBaseFontFamily: 'Open Sans';
+            --bdsTypographyRibbonBaseFontSize: 0.875rem;
+            --bdsTypographyRibbonBaseFontWeight: 600;
+            --bdsTypographyRibbonBaseLineHeight: 1.571428571;
+            --bdsTypographyMiniBaseFontFamily: 'Open Sans';
+            --bdsTypographyMiniBaseFontSize: 0.625rem;
+            --bdsTypographyMiniBaseFontWeight: 700;
+            --bdsTypographyMiniBaseLineHeight: 1.6;
+            --bdsSpacingXxxs: 2px;
+            --bdsSpacingXxs: 4px;
+            --bdsSpacingXs: 8px;
+            --bdsSpacingSt: 12px;
+            --bdsSpacingSm: 16px;
+            --bdsSpacingMd: 24px;
+            --bdsSpacingLg: 32px;
+            --bdsSpacingXl: 48px;
+            --bdsSpacingXxl: 64px;
+            --bdsSpacingXxxl: 80px;
+            --bdsElevationLow: 0px 0px 24px 0px rgba(0, 0, 0, 0.16);
+            --bdsElevationMedium: 0px 0px 48px 0px rgba(0, 0, 0, 0.24);
+            --bdsElevationHigh: 0px 0px 96px 0px rgba(0, 0, 0, 0.24);
+            --bdsMotionEasingEntrance: cubic-bezier(0, 0, 0.1, 1);
+            --bdsMotionEasingExit: cubic-bezier(0.52, 0, 1, 1);
+            --bdsMotionEasingStandard: cubic-bezier(0.22, 0.1, 0.1, 1);
+            --bdsMotionEasingBounce: cubic-bezier(0.35, 0.12, 0.14, 1.42);
+            --bdsMotionDelay50: 50ms;
+            --bdsMotionDelay100: 100ms;
+            --bdsMotionDelay150: 150ms;
+            --bdsMotionDelay400: 400ms;
+            --bdsMotionDelay600: 600ms;
+            --bdsMotionDuration100: 100ms;
+            --bdsMotionDuration150: 150ms;
+            --bdsMotionDuration200: 200ms;
+            --bdsMotionDuration250: 250ms;
+            --bdsMotionDuration300: 300ms;
+            --bdsMotionDuration350: 350ms;
+            --bdsMotionDuration400: 400ms;
+            --bdsMotionDuration450: 450ms;
+            --bdsMotionDuration500: 500ms;
+            --bdsMotionDuration600: 600ms;
+            --bdsGridMinWidthSm: 528px;
+            --bdsGridMinWidthMd: 768px;
+            --bdsGridMinWidthLg: 960px;
+            --bdsGridMinWidthXl: 1264px;
+            --bdsGridMaxWidthSm: 767px;
+            --bdsGridMaxWidthMd: 959px;
+            --bdsGridMaxWidthLg: 1263px;
+            --bdsGridMaxWidthXl: 1440px;
+            --bdsGridColSm: 6;
+            --bdsGridColMd: 6;
+            --bdsGridColLg: 12;
+            --bdsGridColXl: 12;
+            --bdsGridGutterSm: 16px;
+            --bdsGridGutterMd: 16px;
+            --bdsGridGutterLg: 24px;
+            --bdsGridGutterXl: 24px;
+            --bdsGridMarginSm: 16px;
+            --bdsGridMarginMd: 16px;
+            --bdsGridMarginLg: 32px;
+            --bdsGridMarginXl: 64px;
+            --bdsZindexSurfaceBase: 1;
+            --bdsZindexSurfaceRaised: 1;
+            --bdsZindexSurfacePeaked: 1;
+            --bdsZindexLowBase: 100;
+            --bdsZindexLowRaised: 125;
+            --bdsZindexLowPeaked: 150;
+            --bdsZindexMediumBase: 200;
+            --bdsZindexMediumRaised: 225;
+            --bdsZindexMediumPeaked: 250;
+            --bdsZindexHighBase: 300;
+            --bdsZindexHighRaised: 325;
+            --bdsZindexHighPeaked: 350;
+            --colorErrorRgb: 199, 35, 0;
+            --colorWarningRgb: 238, 181, 85;
+            --colorSuccessRgb: 0, 131, 72;
+            --colorInformationRgb: 51, 51, 51;
+            --colorInteractionPrimaryRgb: 234, 0, 75;
+            --colorRiderBanner: rgb(250, 0, 80);
+            --colorTagDealBg: #5EFFB6;
+            --colorTagBestInCityBg: #EA004B;
+            --colorTagBestInCityText: #FFFFFF;
+            --colorTagPrimaryBg: #EA004B;
+            --colorOverlayDark4: #0000000A;
+            --colorOverlayDark64: #000000A3;
+            --colorOverlayLight56: #ffffff8F;
+            --colorOverlayLight80: #ffffffCC;
+            --colorJokerPrimary: #2442AF;
+            --colorJokerPrimaryBk: #E1E6F9;
+            --colorJokerPrimaryBk2: #CCD5F5;
+            --colorJokerSecondary: #F65922;
+            --colorJokerSecondaryBk: #FFEBE7;
+            --colorJokerTertiary: #FFAF02;
+            --colorJokerTertiaryBk: #FFF9EB;
+            --tileNavPrimary800: #fa0050;
+            --tileNavPrimary700: #ff2b85;
+            --tileNavPrimary600: #ff2b85;
+            --tileNavPrimary500: #ff2b85;
+            --tileListPrimary400: #ff75b0;
+            --tileListPrimary300: #ff75b0;
+            --tileListPrimary200: #ffa3c0;
+            --tileListPrimary100: #ffa3c0;
+            --tileNavSecondary800: #fa0050;
+            --tileNavSecondary700: #ff2b85;
+            --tileNavSecondary600: #ff2b85;
+            --tileNavSecondary500: #ff2b85;
+            --tileListSecondary400: #ffa3c0;
+            --tileListSecondary300: #ff75b0;
+            --tileListSecondary200: #ff75b0;
+            --tileListSecondary100: #ffa3c0;
+            --tileNavTertiary800: #fa0050;
+            --tileNavTertiary700: #ff2b85;
+            --tileNavTertiary600: #ff2b85;
+            --tileNavTertiary500: #ff2b85;
+            --tileListTertiary400: #ffa3c0;
+            --tileListTertiary300: #ffa3c0;
+            --tileListTertiary200: #ff75b0;
+            --tileListTertiary100: #ff75b0;
+        }
+
+        /* 1. Scrollbar Kaynaklı Sayfa Titremesini Engelleme */
+        html {
+            overflow-y: scroll !important; /* Dikey scrollbarı kalıcı yapar, sayfa genişliğinin aniden daralmasını önler */
+        }
+
+        /* 2. Navbar Merkez Alanının (Adres) Sola Hizalanması */
+        #global-navbar .bds-c-navbar__center--top {
+            position: static !important;
+            transform: none !important;
+            flex: 1 1 auto !important;
+            justify-content: flex-start !important;
+            padding-left: 24px;
+        }
+        #global-navbar .bds-c-navbar__center--filler {
+            display: none !important; /* Ortalamak için kullanılan esnek boşlukları gizle */
+        }
+        #global-navbar .bds-c-navbar__center {
+            justify-content: flex-start !important;
+        }
+
+        /* Dropdown Menü Özelleştirmeleri */
+        .user-dropdown-menu .dropdown-item {
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+        .user-dropdown-menu .dropdown-item:hover {
+            background-color: #f7f7f7;
+        }
+        .user-dropdown-menu .dropdown-item:active {
+            background-color: #fdf2f5;
+            color: #ea004b !important;
+        }
+        .dropdown-btn-custom.show .dropdown-chevron {
+            transform: rotate(180deg);
+        }
+
+        /* Navbar Butonlarındaki Titreme (Jitter) / Kayma Çözümü */
+        #global-navbar .bds-c-navbar__right {
+            display: flex !important;
+            align-items: center !important;
+        }
+        #global-navbar .bds-c-btn {
+            border-width: 1px !important;
+            box-sizing: border-box !important;
+            height: 36px !important; /* Yüksekliği kilitleyerek dikey zıplamayı önler */
+            padding-top: 0 !important; /* Tıklama esnasındaki padding değişimini ezer */
+            padding-bottom: 0 !important;
+            display: inline-flex !important;
+            align-items: center !important;
+        }
+        #global-navbar .bds-c-btn-text {
+            border-color: transparent !important;
+        }
+        #global-navbar .bds-c-btn:focus,
+        #global-navbar .bds-c-btn:active,
+        #global-navbar .bds-c-btn.show {
+            box-shadow: 0 0 0 1px currentColor !important; /* Kalınlaşma efektini düzeni bozmayan gölge ile sağlar */
+        }
+
+        #global-navbar {
+            position: fixed !important;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 9999;
+            background-color: #ffffff;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .container.body-content {
+            margin-top: 140px;
+        }
+    </style>
+</head>
+<body>
+
+
+
+    <div class="navbar-slot">
+        <div class="bds-c-btn-cursor bds-c-btn-cursor--layout-default bds-c-navbar__skip-link">
+            <a class="bds-c-btn bds-c-link-btn bds-c-btn-primary bds-c-btn--size-regular bds-c-btn--layout-default zi-surface-base" href="#/restaurants/new?lng=29.01076&amp;lat=41.07683&amp;vertical=restaurants#main-content">
+                <span class="bds-c-btn__idle-content">
+                    <span class="bds-c-btn__idle-content__label">
+                        <span>
+                            Ana içeriğe
+                            geç
+                        </span>
+                    </span>
+                </span>
+            </a>
+        </div>
+        <section class="box-flex bds-c-navbar w-100 fd-column bs-low" id="global-navbar">
+            <header class="box-flex bds-c-navbar__header ai-center   fd-row">
+                <nav class="box-flex bds-c-navbar__brand ai-center   fd-row"><a href="/" aria-label="Ana sayfaya git"><img src="~/img/logo.jpeg" style="height:50px" /></a></nav>
+                <div class="box-flex bds-c-navbar__center--top fd-row">
+                    <div class="box-flex bds-c-navbar__center--filler fd-row"></div>
+                @if (ViewData["HideNavbarAddress"] == null)
+                {
+                    <div class="box-flex bds-c-navbar__center bds-c-navbar__center--single ai-center jc-center  fd-row">
+                        <div class="where-wrapper" data-testid="where-wrapper">
+                            <div data-testid="where-component-refactored">
+                                <div class="location-header-display">
+                                    <div class="bds-c-btn-cursor bds-c-btn-cursor--layout-default">
+                                        <button class="bds-c-btn bds-c-btn-text bds-c-btn--size-small bds-is-idle bds-c-btn--layout-default bds-c-btn--remove-side-spacing zi-surface-base location-search-button" aria-expanded="false" aria-haspopup="true" data-testid="location-search-button" id="location-search-button">
+                                            <span class="bds-c-btn__idle-content">
+                                                <span class="bds-c-btn__idle-content__label">
+                                                    <span>
+                                                        <div class="address-content">
+                                                            <span class="box-flex address-label-icon" data-testid="address-label-icon">
+                                                                <svg aria-hidden="true" focusable="false" class="fl-interaction-secondary" width="24" height="24" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                                                    <path fill-rule="evenodd" clip-rule="evenodd" d="M12.3224 2C16.9186 2 20.6446 5.72596 20.6446 10.3222C20.6446 11.8203 20.2487 13.226 19.5559 14.4404L18.4715 15.8911C17.8726 16.5162 16.6838 17.706 14.9052 19.4602L13.0213 21.313C12.6322 21.6947 12.0092 21.6946 11.6203 21.3128L7.91833 17.6571L6.59648 16.3282C6.2846 16.0104 5.78156 15.3801 5.08734 14.4375C4.3955 13.2238 4.00024 11.8192 4.00024 10.3222C4.00024 5.72596 7.72621 2 12.3224 2ZM12.3224 3.5C8.55463 3.5 5.50024 6.55439 5.50024 10.3222C5.50024 11.4141 5.75604 12.466 6.23886 13.4136L6.37241 13.66L6.96356 14.5436L7.18196 14.7804L7.77128 15.385C8.23371 15.8535 8.88147 16.5011 9.70239 17.3151C10.6866 18.2861 11.4247 19.0143 11.9168 19.4998C11.9577 19.5401 11.9986 19.5805 12.0395 19.6209C12.1953 19.7745 12.4456 19.7745 12.6013 19.6209L12.6754 19.5478L15.3017 16.9571L17.2047 15.0461C17.3404 14.9068 17.4503 14.7925 17.5337 14.7039L17.6874 14.534L18.2724 13.659L18.4049 13.4158C18.84 12.5624 19.0911 11.6245 19.1369 10.6487L19.1446 10.3222C19.1446 6.55439 16.0902 3.5 12.3224 3.5ZM12.3224 6.75C14.3935 6.75 16.0724 8.42893 16.0724 10.5C16.0724 12.5711 14.3935 14.25 12.3224 14.25C10.2513 14.25 8.57241 12.5711 8.57241 10.5C8.57241 8.42893 10.2513 6.75 12.3224 6.75ZM12.3224 8.25C11.0798 8.25 10.0724 9.25736 10.0724 10.5C10.0724 11.7426 11.0798 12.75 12.3224 12.75C13.5651 12.75 14.5724 11.7426 14.5724 10.5C14.5724 9.25736 13.5651 8.25 12.3224 8.25Z">
+                                                                    </path>
+                                                                </svg>
+                                                            </span><span id="navbar-address-container" class="header-order-button-content cl-interaction-secondary f-label-medium-font-size fw-label-medium-font-weight lh-label-medium-line-height ff-label-medium-font-family">
+                                                                <span id="navbar-address-label" class="address-label-highlighted-header cl-neutral-primary f-label-medium-font-size fw-label-medium-font-weight lh-label-medium-line-height ff-label-medium-font-family">Yeni Adres</span>
+                                                                <span id="navbar-address-text">Esentepe, Mahalle Sokak, No: 1, 34394 İstanbul Şişli</span>
+                                                            </span>
+                                                            <script>
+                                                                // Sayfa yüklenir yüklenmez en hızlı şekilde adresi geri getir
+                                                                (function() {
+                                                                    try {
+                                                                        var saved = localStorage.getItem('selectedAddressData');
+                                                                        if (saved) {
+                                                                            var data = JSON.parse(saved);
+                                                                            if (data && data.fullAddress) {
+                                                                                var label = document.getElementById('navbar-address-label');
+                                                                                var text = document.getElementById('navbar-address-text');
+                                                                                if (label) label.innerText = "Teslimat Adresi";
+                                                                                if (text) text.innerText = " " + data.fullAddress;
+                                                                            }
+                                                                        }
+                                                                    } catch(e) { console.error('Restore error:', e); }
+                                                                })();
+                                                            </script>
+                                                        </div>
+                                                    </span>
+                                                </span>
+                                            </span>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+                    <div class="box-flex bds-c-navbar__center--filler fd-row"></div>
+                </div>
+                <div class="box-flex bds-c-navbar__right fd-row">
+                    <div class="bds-c-btn-cursor bds-c-btn-cursor--layout-default">
+
+                        @{
+                            var customerName = HttpContextAccessor.HttpContext?.Session.GetString("CustomerName");
+                            var isLoggedIn = !string.IsNullOrEmpty(customerName);
+                        }
+                        
+                        @if (isLoggedIn)
+                        {
+                            <div class="dropdown d-flex align-items-center h-100">
+                                <button class="bds-c-btn bds-c-btn-secondary bds-c-btn--size-small bds-is-idle bds-c-btn--layout-default zi-surface-base d-flex align-items-center dropdown-btn-custom" type="button" id="userMenuButton" data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false" style="color: #ea004b; border-color: #ea004b; gap: 8px; padding-right: 12px; background: #fff;">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                                    <span style="white-space: nowrap; max-width: 120px; overflow: hidden; text-overflow: ellipsis; font-weight: 600; font-size: 14px;">@customerName</span>
+                                    <svg class="dropdown-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="transition: transform 0.2s;"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end user-dropdown-menu border-0 shadow-lg mt-2" aria-labelledby="userMenuButton" style="border-radius: 16px; padding: 12px; min-width: 240px; box-shadow: 0 10px 30px rgba(0,0,0,0.12) !important;">
+                                    <li class="px-2 pb-2 mb-2 border-bottom">
+                                        <span class="d-block text-muted mb-1" style="font-size: 12px;">Hesabım</span>
+                                        <strong style="color: #191919; font-size: 15px;">@customerName</strong>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item d-flex align-items-center fw-bold py-2 px-3 mb-1" href="/Home/MyOrders" style="border-radius: 8px; color: #333; font-size: 14px;">
+                                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ea004b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="me-3"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
+                                            Siparişlerim
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item d-flex align-items-center fw-bold py-2 px-3 mb-1" href="/Home/MyAccount" style="border-radius: 8px; color: #333; font-size: 14px;">
+                                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#707070" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="me-3"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+                                            Hesap Bilgileri
+                                        </a>
+                                    </li>
+                                    <li><hr class="dropdown-divider my-2" style="border-color: #ebebeb;"></li>
+                                    <li>
+                                        <a class="dropdown-item d-flex align-items-center fw-bold py-2 px-3" href="/Home/Logout" style="border-radius: 8px; color: #ea004b; font-size: 14px;">
+                                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="me-3"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+                                            Çıkış Yap
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
+                        }
+                        else
+                        {
+                            <button id="header-login-button" class="bds-c-btn bds-c-btn-secondary bds-c-btn--size-small bds-is-idle bds-c-btn--layout-default zi-surface-base" aria-haspopup="true">
+                                <span class="bds-c-btn__idle-content">
+                                    <span class="bds-c-btn__idle-content__label">
+                                        <span class="text-blue-500">Giriş Yap</span>
+                                    </span>
+                                </span>
+                            </button>
+                        }
+                    </div>
+
+
+                    <div class="bds-c-btn-cursor bds-c-btn-cursor--layout-default">
+
+                        <button id="teslimat-butonu" class="bds-c-btn bds-c-btn-primary bds-c-btn--size-small bds-is-idle bds-c-btn--layout-default zi-surface-base" aria-haspopup="true">
+                            <span class="bds-c-btn__idle-content">
+                                <span class="bds-c-btn__idle-content__label">
+                                    <span>
+                                        Ücretsiz teslimat için
+                                        kaydolun
+                                    </span>
+                                </span>
+                            </span>
+                        </button>
+
+                    </div>
+
+                    <div>
+                        <div class="bds-c-btn-cursor bds-c-btn-cursor--layout-default">
+                            <button class="bds-c-btn bds-c-btn-text bds-c-btn--size-small bds-is-idle bds-c-btn--layout-default bds-c-btn--remove-side-spacing zi-surface-base bds-c-menu-selector" aria-label="Seçilen dil: Türkçe" aria-controls="language-switcher" aria-expanded="false" aria-haspopup="true" id="menu-selector">
+                                <span class="bds-c-btn__idle-content">
+                                    <span class="bds-c-btn__idle-content__label">
+                                        <span>
+                                            <div class="bds-c-menu-selector__container">
+                                                <svg aria-hidden="true" focusable="false" class="fl-none" width="24" height="24" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                                    <path fill-rule="evenodd" clip-rule="evenodd" d="M21 12C21 16.9706 16.9706 21 12 21C7.02944 21 3 16.9706 3 12C3 7.02944 7.02944 3 12 3C16.9706 3 21 7.02944 21 12ZM10.6635 19.3813C9.79267 18.1369 9.11658 16.9361 8.65036 15.75H5.50337C6.58707 17.6234 8.45784 18.9845 10.6635 19.3813ZM4.84335 14.25H8.17237C7.98964 13.4966 7.89523 12.7442 7.8931 11.9853C7.891 11.2379 7.97842 10.4952 8.15242 9.75H4.84335C4.62027 10.4603 4.5 11.2161 4.5 12C4.5 12.7839 4.62027 13.5397 4.84335 14.25ZM5.50337 8.25H8.61663C9.06884 7.07159 9.72906 5.8752 10.586 4.63309C8.41405 5.04747 6.57436 6.39858 5.50337 8.25ZM18.4966 15.75C17.4415 17.574 15.6402 18.9124 13.5102 19.3479C14.3698 18.1154 15.038 16.9255 15.5 15.75H18.4966ZM19.1566 14.25H15.978C16.1608 13.4966 16.2552 12.7442 16.2573 11.9853C16.2594 11.2379 16.172 10.4952 15.998 9.75H19.1566C19.3797 10.4603 19.5 11.2161 19.5 12C19.5 12.7839 19.3797 13.5397 19.1566 14.25ZM18.4966 8.25H15.5338C15.0859 7.08283 14.4339 5.89803 13.5888 4.66862C15.6845 5.12065 17.4545 6.44847 18.4966 8.25ZM12.0752 5.12312C12.8682 6.22942 13.4764 7.26325 13.9116 8.25H10.2388C10.674 7.26325 11.2822 6.22942 12.0752 5.12312ZM9.69994 9.75H14.4504C14.6591 10.5113 14.7593 11.2505 14.7573 11.981C14.7552 12.7258 14.6467 13.4775 14.4269 14.25H9.72354C9.50364 13.4775 9.39519 12.7258 9.3931 11.981C9.39105 11.2505 9.49129 10.5113 9.69994 9.75ZM10.2783 15.75H13.8721C13.4389 16.7093 12.8428 17.7109 12.0752 18.7788C11.3076 17.7109 10.7115 16.7093 10.2783 15.75Z">
+                                                    </path>
+                                                </svg>
+                                                <div class="cl-interaction-secondary-hover f-ribbon-base-font-size fw-ribbon-base-font-weight lh-ribbon-base-line-height ff-ribbon-base-font-family mx-xxs">
+                                                    TR
+                                                </div>
+                                                <div class="bds-c-menu-selector__chevron">
+                                                    <svg aria-hidden="true" focusable="false" class="fl-interaction-primary" width="24" height="24" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                                        <path fill-rule="evenodd" clip-rule="evenodd" d="M18.5303 9.26347C18.7966 9.52971 18.8208 9.94638 18.603 10.24L18.5304 10.3241L12.3286 16.5269C12.1728 16.6827 11.9204 16.6832 11.764 16.528L5.47165 10.2823C5.17767 9.9905 5.1759 9.51563 5.4677 9.22165C5.73297 8.95439 6.14955 8.92864 6.44397 9.1454L6.52835 9.2177L11.7602 14.4093C11.9165 14.5645 12.169 14.564 12.3248 14.4083L17.4696 9.26356C17.7359 8.99727 18.1525 8.97303 18.4462 9.19086L18.5303 9.26347Z">
+                                                        </path>
+                                                    </svg>
+                                                </div>
+                                            </div>
+                                        </span>
+                                    </span>
+                                </span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="box-flex bds-c-navbar__right-icons fd-row">
+                    <div class="bds-c-btn-circular-cursor">
+                        <button class="bds-c-btn-circular bds-c-btn-circular-basic bds-c-btn-circular--size-medium zi-surface-base" aria-label="Sepetim" data-bs-toggle="offcanvas" data-bs-target="#globalCartOffcanvas" aria-controls="globalCartOffcanvas" style="position: relative; border: 1px solid #eee; background-color: #fff; padding: 8px;">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ea004b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="9" cy="21" r="1"></circle>
+                                <circle cx="20" cy="21" r="1"></circle>
+                                <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                            </svg>
+                            <span id="global-cart-badge" class="badge bg-danger rounded-circle" style="position: absolute; top: -5px; right: -5px; font-size: 10px; display: none;">0</span>
+                        </button>
+                    </div>
+                </div>
+            </header>
+            <div class="box-flex bds-c-navbar__bottom">
+            <div class="box-flex bottom-content-container ai-center   fd-row" data-testid="bottom-content-container">
+                @if (ViewData["HideRestoranTab"] == null)
+                {
+                    <div class="box-flex vertical-switcher-container" data-testid="vertical-switcher-container">
+                        <div class="bds-c-tabs vertical-switcher-tabs" id="rlp-vertical-switcher">
+                            <div class="bds-c-tabs__container" data-testid="rlp-vertical-switcher__tabs-container">
+                                <ul class="bds-c-tabs__list" aria-orientation="horizontal" id="rlp-vertical-switcher__tablist" role="tablist">
+                                    <li class="bds-c-tab is-selected" id="rlp-vertical-switcher__tab-0" role="presentation">
+                                        <button aria-labelledby="rlp-vertical-switcher__tab-0-label" aria-selected="true" role="tab">
+                                            <div class="bds-c-tab__icon">
+
+                                                <svg aria-hidden="true" focusable="false" class="fl-none" width="24" height="24" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                                    <g fill="currentColor" fill-rule="evenodd">
+                                                        <path d="M7 3C7.55228 3 8 3.44772 8 4V10C8 10.5523 7.55228 11 7 11C6.44772 11 6 10.5523 6 10V4C6 3.44772 6.44772 3 7 3Z"></path>
+                                                        <path d="M4.5 3C5.05228 3 5.5 3.44772 5.5 4V10C5.5 10.5523 5.05228 11 4.5 11C3.94772 11 3.5 10.5523 3.5 10V4C3.5 3.44772 3.94772 3 4.5 3Z"></path>
+                                                        <path d="M9.5 3C10.0523 3 10.5 3.44772 10.5 4V10C10.5 10.5523 10.0523 11 9.5 11C8.94772 11 8.5 10.5523 8.5 10V4C8.5 3.44772 8.94772 3 9.5 3Z"></path>
+                                                        <path d="M4.5 12C4.5 11.4477 4.94772 11 5.5 11H8.5C9.05228 11 9.5 11.4477 9.5 12V13C9.5 14.1046 8.60457 15 7.5 15H6.5C5.39543 15 4.5 14.1046 4.5 13V12Z"></path>
+                                                        <path d="M6.25 15V21C6.25 21.5523 6.69772 22 7.25 22C7.80228 22 8.25 21.5523 8.25 21V15H6.25Z"></path>
+
+                                                        <path d="M16 3C16 3 14 6 14 10C14 13.3137 15 15 15 15V21C15 21.5523 15.4477 22 16 22C16.5523 22 17 21.5523 17 21V4C17 3.44772 16.5523 3 16 3Z"></path>
+                                                    </g>
+                                                </svg>
+                                            </div><span class="bds-c-tab__label" id="rlp-vertical-switcher__tab-0-label">Restoran</span>
+                                        </button>
+                                    </li>
+
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                }
+                @if (ViewData["HideNavbarSearch"] == null)
+                {
+                    <div class="box-flex layout-search-container pt-xs pb-xs" data-testid="layout-search-container">
+                        <span class="sr-only">
+                            <div class="bds-c-btn-cursor bds-c-btn-cursor--layout-default"><button class="bds-c-btn bds-c-btn-primary bds-c-btn--size-regular bds-is-idle bds-c-btn--layout-default zi-surface-base"><span class="bds-c-btn__idle-content"></span></button></div>
+                        </span>
+                        <div class="bds-c-search-input bds-c-search-input--size-medium mr-xs layout-search-box inactive">
+                            <div class="bds-c-search-input__search-control">
+                                <label class="bds-c-search-input__label" for="search-input-side-filters"><span class="sr-only">Ara</span></label><input id="search-input-side-filters" class="bds-c-search-input__field layout-search-input" type="search" placeholder="Yemek, mutfak veya restoran arayın" data-testid="new-search-input" value=""><span class="bds-c-search-input__search-icon">
+                                    <svg aria-hidden="true" focusable="false" class="fl-none" width="24" height="24" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                        <path fill-rule="evenodd" clip-rule="evenodd" d="M10.5 2C15.1944 2 19 5.80558 19 10.5C19 12.4076 18.3716 14.1684 17.3106 15.5867C17.2902 15.614 17.2661 15.6455 17.2383 15.6811C17.1139 15.8403 17.1279 16.0674 17.2708 16.2102L20.8386 19.7747C21.1316 20.0675 21.1318 20.5424 20.839 20.8354C20.5728 21.1018 20.1562 21.1261 19.8625 20.9084L19.7783 20.8358L16.2103 17.2705C16.0675 17.1279 15.8408 17.114 15.6817 17.2381C15.655 17.2588 15.6311 17.2772 15.6099 17.2932C14.1876 18.3648 12.418 19 10.5 19C5.80558 19 2 15.1944 2 10.5C2 5.80558 5.80558 2 10.5 2ZM10.5 3.5C6.63401 3.5 3.5 6.63401 3.5 10.5C3.5 14.366 6.63401 17.5 10.5 17.5C14.366 17.5 17.5 14.366 17.5 10.5C17.5 6.63401 14.366 3.5 10.5 3.5Z">
+                                        </path>
+                                    </svg>
+                                </span>
+                                <div class="bds-c-search-input__controls"></div>
+                            </div>
+                        </div>
+                    </div>
+                }
+
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Login Modal Wrapper -->
+
+    <div class="container body-content">
+        <main role="main" class="pb-3">
+            @RenderBody()
+        </main>
+        <hr />
+        <footer>
+            <p>&copy; @DateTime.Now.Year - EyemekpazariCore</p>
+        </footer>
+    </div>
+
+
+    <!-- Login Modal -->
+    <div id="login-modal-wrapper"
+         style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; z-index:9999;">
+        <!-- Backdrop -->
+        <div id="login-modal-backdrop"
+             style="position:absolute; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.55); backdrop-filter:blur(4px);">
+        </div>
+        <!-- Modal -->
+        <div id="login-modal-box" style="
+    position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
+    width:420px; max-width:92vw; max-height:90vh; overflow-y:auto;
+    background:#fff; border-radius:16px;
+    box-shadow:0 8px 48px rgba(0,0,0,0.22);
+    padding:36px 32px 28px; font-family:'Open Sans',Arial,sans-serif;
+    animation: loginModalIn 0.25s ease-out;
+  ">
+            <!-- Close button -->
+            <button id="login-modal-close" aria-label="Kapat" style="
+      position:absolute; top:14px; right:14px;
+      background:none; border:none; cursor:pointer;
+      width:36px; height:36px; border-radius:50%;
+      display:flex; align-items:center; justify-content:center;
+      transition:background 0.15s;
+      font-size:22px; color:#707070;
+    " onmouseover="this.style.background='#f7f7f7'" onmouseout="this.style.background='none'">
+                ✕
+            </button>
+
+            <!-- Logo -->
+            <div style="text-align:center; margin-bottom:24px;">
+                <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+                    <circle cx="24" cy="24" r="24" fill="#fa0050" />
+                    <text x="24" y="30" text-anchor="middle" fill="#fff" font-size="22" font-weight="700"
+                          font-family="Open Sans,sans-serif">A</text>
+                </svg>
+                <h2 style="margin:12px 0 4px; font-size:22px; font-weight:700; color:#1a1a1a;">Giriş Yap</h2>
+                <p style="margin:0; font-size:14px; color:#707070;">AlpaslanYemek hesabınıza giriş yapın</p>
+            </div>
+
+            <!-- Form -->
+            <form id="login-modal-form" onsubmit="return false;" style="display:flex; flex-direction:column; gap:14px;">
+                <!-- Email -->
+                <div>
+                    <label for="login-email"
+                           style="display:block; font-size:13px; font-weight:600; color:#333; margin-bottom:5px;">E-posta</label>
+                    <input id="login-email" type="email" placeholder="ornek@email.com" required style="
+          width:100%; box-sizing:border-box; padding:12px 14px;
+          border:1.5px solid #dcdcdc; border-radius:10px;
+          font-size:15px; font-family:inherit; outline:none;
+          transition:border-color 0.2s, box-shadow 0.2s;
+        " onfocus="this.style.borderColor='#fa0050';this.style.boxShadow='0 0 0 3px rgba(250,0,80,0.10)'"
+                           onblur="this.style.borderColor='#dcdcdc';this.style.boxShadow='none'">
+                </div>
+                <!-- Password -->
+                <div>
+                    <label for="login-password"
+                           style="display:block; font-size:13px; font-weight:600; color:#333; margin-bottom:5px;">Şifre</label>
+                    <div style="position:relative;">
+                        <input id="login-password" type="password" placeholder="••••••••" required style="
+            width:100%; box-sizing:border-box; padding:12px 44px 12px 14px;
+            border:1.5px solid #dcdcdc; border-radius:10px;
+            font-size:15px; font-family:inherit; outline:none;
+            transition:border-color 0.2s, box-shadow 0.2s;
+          " onfocus="this.style.borderColor='#fa0050';this.style.boxShadow='0 0 0 3px rgba(250,0,80,0.10)'"
+                               onblur="this.style.borderColor='#dcdcdc';this.style.boxShadow='none'">
+                        <button type="button" id="login-toggle-pw" aria-label="Şifreyi göster" style="
+            position:absolute; right:10px; top:50%; transform:translateY(-50%);
+            background:none; border:none; cursor:pointer; color:#707070; font-size:18px; padding:4px;
+          " onclick="
+            var inp=document.getElementById('login-password');
+            if(inp.type==='password'){inp.type='text';this.textContent='🙈'}
+            else{inp.type='password';this.textContent='👁'}
+          ">
+                            👁
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Remember + Forgot -->
+                <div style="display:flex; justify-content:space-between; align-items:center; font-size:13px;">
+                    <label style="display:flex; align-items:center; gap:6px; cursor:pointer; color:#333;">
+                        <input type="checkbox" style="accent-color:#fa0050; width:16px; height:16px; cursor:pointer;"> Beni hatırla
+                    </label>
+                    <a href="#" style="color:#fa0050; text-decoration:none; font-weight:600;"
+                       onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">
+                        Şifremi
+                        unuttum
+                    </a>
+                </div>
+
+                <!-- Submit -->
+                <button type="submit" style="
+        width:100%; padding:13px; border:none; border-radius:10px;
+        background:linear-gradient(135deg,#fa0050,#ea004b);
+        color:#fff; font-size:16px; font-weight:700;
+        cursor:pointer; font-family:inherit;
+        transition:transform 0.12s, box-shadow 0.2s;
+        box-shadow:0 4px 14px rgba(250,0,80,0.25);
+      " onmouseover="this.style.transform='translateY(-1px)';this.style.boxShadow='0 6px 20px rgba(250,0,80,0.35)'"
+                        onmouseout="this.style.transform='none';this.style.boxShadow='0 4px 14px rgba(250,0,80,0.25)'">
+                    Giriş
+                    Yap
+                </button>
+            </form>
+
+            <!-- Divider -->
+            <div style="display:flex; align-items:center; gap:12px; margin:20px 0;">
+                <div style="flex:1; height:1px; background:#ebebeb;"></div>
+                <span style="font-size:12px; color:#cacaca; white-space:nowrap;">veya şununla devam edin</span>
+                <div style="flex:1; height:1px; background:#ebebeb;"></div>
+            </div>
+
+            <!-- Social Login -->
+            <div style="display:flex; gap:10px;">
+                <button type="button" style="
+        flex:1; display:flex; align-items:center; justify-content:center; gap:8px;
+        padding:11px; border:1.5px solid #ebebeb; border-radius:10px;
+        background:#fff; cursor:pointer; font-size:14px; font-weight:600;
+        color:#333; font-family:inherit; transition:border-color 0.15s,background 0.15s;
+      " onmouseover="this.style.borderColor='#dcdcdc';this.style.background='#f9f9f9'"
+                        onmouseout="this.style.borderColor='#ebebeb';this.style.background='#fff'">
+                    <svg width="18" height="18" viewBox="0 0 48 48">
+                        <path fill="#FFC107"
+                              d="M43.611 20.083H42V20H24v8h11.303c-1.649 4.657-6.08 8-11.303 8-6.627 0-12-5.373-12-12s5.373-12 12-12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 12.955 4 4 12.955 4 24s8.955 20 20 20 20-8.955 20-20c0-1.341-.138-2.65-.389-3.917z" />
+                        <path fill="#FF3D00"
+                              d="m6.306 14.691 6.571 4.819C14.655 15.108 18.961 12 24 12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 16.318 4 9.656 8.337 6.306 14.691z" />
+                        <path fill="#4CAF50"
+                              d="M24 44c5.166 0 9.86-1.977 13.409-5.192l-6.19-5.238A11.91 11.91 0 0 1 24 36c-5.202 0-9.619-3.317-11.283-7.946l-6.522 5.025C9.505 39.556 16.227 44 24 44z" />
+                        <path fill="#1976D2"
+                              d="M43.611 20.083H42V20H24v8h11.303a12.04 12.04 0 0 1-4.087 5.571l.003-.002 6.19 5.238C36.971 39.205 44 34 44 24c0-1.341-.138-2.65-.389-3.917z" />
+                    </svg>
+                    Google
+                </button>
+                <button type="button" style="
+        flex:1; display:flex; align-items:center; justify-content:center; gap:8px;
+        padding:11px; border:1.5px solid #ebebeb; border-radius:10px;
+        background:#fff; cursor:pointer; font-size:14px; font-weight:600;
+        color:#333; font-family:inherit; transition:border-color 0.15s,background 0.15s;
+      " onmouseover="this.style.borderColor='#dcdcdc';this.style.background='#f9f9f9'"
+                        onmouseout="this.style.borderColor='#ebebeb';this.style.background='#fff'">
+                    <svg width="18" height="18" viewBox="0 0 24 24">
+                        <path fill="#1877F2"
+                              d="M24 12.073C24 5.405 18.627 0 12 0S0 5.405 0 12.073C0 18.1 4.388 23.094 10.125 24v-8.437H7.078v-3.49h3.047v-2.66c0-3.025 1.792-4.697 4.533-4.697 1.312 0 2.686.236 2.686.236v2.971H15.83c-1.491 0-1.956.93-1.956 1.886v2.264h3.328l-.532 3.49h-2.796V24C19.612 23.094 24 18.1 24 12.073z" />
+                    </svg>
+                    Facebook
+                </button>
+            </div>
+
+            <!-- Register link -->
+            <p style="text-align:center; margin:20px 0 0; font-size:13px; color:#707070;">
+                Hesabınız yok mu? <a href="#" style="color:#fa0050; font-weight:700; text-decoration:none;"
+                                     onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">
+                    Ücretsiz
+                    kaydolun
+                </a>
+            </p>
+        </div>
+    </div>
+
+
+        <!-- Adres Seçim Modalı -->
+        <div id="address-modal-wrapper" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%;
+             background:rgba(0,0,0,0.5); z-index:10000; backdrop-filter: blur(4px);">
+            <div style="background:white; width:600px; max-width:95vw; margin:80px auto; padding:30px; border-radius:16px;
+                 position:relative; box-shadow: 0 10px 40px rgba(0,0,0,0.2);">
+                <span id="address-modal-close" style="position:absolute; right:20px; top:20px; cursor:pointer;
+              font-size:24px; color:#999; transition: color 0.2s;" onmouseover="this.style.color='#ea004b'" onmouseout="this.style.color='#999'">&times;</span>
+                <h3 style="font-size: 22px; font-weight: 700; color: #191919; margin-bottom: 20px;">Teslimat Adresi Seçin</h3>
+                
+                <!-- Adres Metin Kutusu -->
+                <div class="mb-3">
+                    <label for="address-search-input" style="font-weight:600; font-size: 14px; color: #333; margin-bottom:8px;">Adres Ara</label>
+                    <div style="position: relative;">
+                        <input type="text" id="address-search-input" class="form-control shadow-none" placeholder="Adres yazarak ara..." style="width: 100%; box-sizing: border-box; border: 1.5px solid #dcdcdc; border-radius: 10px; padding: 12px 14px; padding-right: 120px; font-size: 15px; transition: border-color 0.2s, box-shadow 0.2s;" onfocus="this.style.borderColor='#fa0050'; this.style.boxShadow='0 0 0 3px rgba(250,0,80,0.1)'" onblur="this.style.borderColor='#dcdcdc'; this.style.boxShadow='none'">
+                        
+                        <!-- Konum Bul Linki -->
+                        <a href="#" id="find-location-btn" style="position: absolute; right: 35px; top: 50%; transform: translateY(-50%); cursor: pointer; color: #ea004b; font-size: 13px; font-weight: 700; text-decoration: none; display: flex; align-items: center; gap: 4px; transition: opacity 0.2s;" onmouseover="this.style.opacity='0.8'" onmouseout="this.style.opacity='1'">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                            Konum Bul
+                        </a>
+
+                        <!-- Temizleme (X) Butonu -->
+                        <span id="clear-address-input" style="display:none; position: absolute; right: 10px; top: 50%; transform: translateY(-50%); cursor: pointer; color: #999; font-size: 22px; font-weight: bold; width: 24px; height: 24px; text-align: center; line-height: 20px; transition: color 0.2s;" onmouseover="this.style.color='#333'" onmouseout="this.style.color='#999'">&times;</span>
+                        
+                        <!-- Arama Sonuçları -->
+                        <div id="address-search-results" style="display:none; position: absolute; top: 100%; left: 0; right: 0; background: white; border: 1px solid #dcdcdc; border-top: none; border-radius: 0 0 10px 10px; max-height: 250px; overflow-y: auto; z-index: 1000; box-shadow: 0 10px 20px rgba(0,0,0,0.1);">
+                            <!-- Sonuçlar buraya JS ile eklenecek -->
+                        </div>
+                    </div>
+                </div>
+                <!-- Harita Bölümü -->
+                <div id="address-map-container" style="display:block; margin-top:20px; margin-bottom:20px;">
+                    <div class="d-flex justify-content-between align-items-end mb-2">
+                        <p style="margin:0; font-size:15px; font-weight:700; color:#191919;">Haritada Konumunuz</p>
+                        <p style="margin:0; font-size:12px; color:#707070;">Pin'i sürükleyerek hassas ayar yapabilirsiniz.</p>
+                    </div>
+                    <div id="address-map" style="width:100%; height:350px; border-radius:12px; border:1px solid #e0e0e0; box-shadow: inset 0 2px 4px rgba(0,0,0,0.02);"></div>
+                </div>
+                <button id="save-address-btn" class="btn btn-danger w-100 py-3" style="font-weight: 700; font-size: 16px; border-radius: 10px; background-color: #ea004b; border: none; transition: background 0.2s;" disabled>Adresi Onayla</button>
+            </div>
+        </div>
+
+        <!-- Adres Detayları Modalı (Adım 2) -->
+        <div id="address-details-modal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:10001; backdrop-filter: blur(4px);">
+            <div style="background:white; width:600px; max-width:95vw; margin:80px auto; padding:30px; border-radius:16px; position:relative; box-shadow: 0 10px 40px rgba(0,0,0,0.2);">
+                <span id="address-details-close" style="position:absolute; right:20px; top:20px; cursor:pointer; font-size:24px; color:#999; transition: color 0.2s;" onmouseover="this.style.color='#ea004b'" onmouseout="this.style.color='#999'">&times;</span>
+                <h3 style="font-size: 22px; font-weight: 700; color: #191919; margin-bottom: 20px;">Adres Detayları</h3>
+                
+                <div class="d-flex align-items-start p-3 mb-4" style="background: #f7f7f7; border-radius: 12px; border: 1px solid #ebebeb;">
+                    <div id="details-mini-map" style="width: 80px; height: 80px; border-radius: 8px; background: #e0e0e0; flex-shrink: 0; margin-right: 15px; overflow: hidden;"></div>
+                    <div style="flex-grow: 1;">
+                        <p id="details-selected-address-text" class="fw-bold text-dark small mb-0" style="line-height: 1.4;"></p>
+                    </div>
+                    <a href="#" id="details-edit-address-btn" class="text-danger small fw-bold text-decoration-none ms-3">Düzenle</a>
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <div class="form-floating">
+                            <input type="text" id="details-building-no" class="form-control" placeholder="Apartman/Bina No *">
+                            <label for="details-building-no">Apartman/Bina No *</label>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-floating">
+                            <input type="text" id="details-floor-no" class="form-control" placeholder="Kat *">
+                            <label for="details-floor-no">Kat *</label>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-floating">
+                            <input type="text" id="details-door-no" class="form-control" placeholder="Daire *">
+                            <label for="details-door-no">Daire *</label>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <div class="form-floating">
+                            <input type="text" id="details-company" class="form-control" placeholder="Şirket (İsteğe bağlı)">
+                            <label for="details-company">Şirket (İsteğe bağlı)</label>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <div class="form-floating">
+                            <textarea id="details-note" class="form-control" placeholder="Kuryeye Not (İsteğe bağlı)" style="height: 100px;"></textarea>
+                            <label for="details-note">Kuryeye Not (İsteğe bağlı)</label>
+                        </div>
+                    </div>
+                </div>
+
+                <button id="details-save-and-continue-btn" class="btn btn-danger w-100 py-3 mt-4" style="font-weight: 700; font-size: 16px; border-radius: 10px; background-color: #ea004b; border: none;">Kaydet ve Devam Et</button>
+            </div>
+        </div>
+
+        <script>
+            document.addEventListener('DOMContentLoaded', function() {
+                var addressModal = document.getElementById('address-modal-wrapper');
+                var mapEl = document.getElementById('address-map');
+                var isMapInitialized = false;
+
+                function checkAndInitMap() {
+                    // Modal kapalıysa veya Google objesi henüz yoksa işlem yapma
+                    if (addressModal && addressModal.style.display === 'none') return;
+                    if (!window.google || !window.google.maps) return;
+
+                    if (!isMapInitialized && mapEl) {
+                        try {
+                                            var defaultLoc = { lat: 41.0082, lng: 28.9784 }; // Varsayılan İstanbul
+                                            var saved = localStorage.getItem('selectedAddressData');
+                                            if (saved) {
+                                                try {
+                                                    var loc = JSON.parse(saved);
+                                                    if (loc.lat && loc.lon) {
+                                                        defaultLoc = { lat: parseFloat(loc.lat), lng: parseFloat(loc.lon) };
+                                                    }
+                                                } catch(e) {}
+                                            }
+                                            
+                                            window.customAddressMap = new google.maps.Map(mapEl, {
+                                                center: defaultLoc,
+                                                zoom: 16,
+                                                disableDefaultUI: true,
+                                                zoomControl: true
+                                            });
+                                            
+                                            window.customAddressMarker = new google.maps.Marker({
+                                                position: defaultLoc,
+                                                map: window.customAddressMap,
+                                                draggable: true
+                                            });
+
+                                            // Marker sürüklendiğinde adresi arama kutusuna otomatik doldur
+                                            google.maps.event.addListener(window.customAddressMarker, 'dragend', function(event) {
+                                                var lat = event.latLng.lat();
+                                                var lng = event.latLng.lng();
+                                                fetch('/Home/ReverseGeocodeGoogle?lat=' + lat + '&lon=' + lng)
+                                                    .then(r => r.json())
+                                                    .then(data => {
+                                                        if (data.success && data.formattedAddress) {
+                                                            var searchInput = document.getElementById('address-search-input');
+                                                            if (searchInput) {
+                                                                searchInput.value = data.formattedAddress;
+                                                                var clrBtn = document.getElementById('clear-address-input');
+                                                                if (clrBtn) clrBtn.style.display = 'block';
+                                                                var locBtn = document.getElementById('find-location-btn');
+                                                                if (locBtn) locBtn.style.display = 'none';
+                                                            }
+                                                            
+                                                            // Sürükleme sonrası bulunan adresi global değişkene kaydet ve butonu aktif et
+                                                            window.foundLocationData = {
+                                                                lat: lat,
+                                                                lon: lng,
+                                                                fullAddress: data.formattedAddress,
+                                                                neighborhood: data.neighborhood,
+                                                                street: data.street || data.route,
+                                                                streetNumber: data.streetNumber,
+                                                                avenue: data.avenue,
+                                                                district: data.district,
+                                                                province: data.province
+                                                            };
+                                                            var saveBtn = document.getElementById('save-address-btn');
+                                                            if (saveBtn) saveBtn.disabled = false;
+                                                        }
+                                                    }).catch(e => console.error(e));
+                                            });
+
+                            isMapInitialized = true;
+                        } catch(e) {
+                            console.error("Harita başlatılamadı: ", e);
+                        }
+                    } else if (isMapInitialized && window.customAddressMap) {
+                        google.maps.event.trigger(window.customAddressMap, 'resize');
+                        window.customAddressMap.setCenter(window.customAddressMap.getCenter());
+                    }
+                }
+
+                // 1. Google API yüklendiğinde tetikle
+                var originalInit = window.initGoogleMaps;
+                window.initGoogleMaps = function() {
+                    if (originalInit) originalInit();
+                    checkAndInitMap();
+                };
+
+                // 2. Modal'ın görünürlük değişimini izle
+                if (addressModal) {
+                    var observer = new MutationObserver(function(mutations) {
+                        mutations.forEach(function(mutation) {
+                            if (mutation.attributeName === 'style' && addressModal.style.display !== 'none') {
+                                setTimeout(checkAndInitMap, 150);
+                                setTimeout(checkAndInitMap, 500); // Animasyon sonrası garanti olması için
+                            }
+                        });
+                    });
+                    observer.observe(addressModal, { attributes: true, attributeFilter: ['style'] });
+                }
+
+                // 3. Olası zamanlama farkları için güvenli periyodik kontrol
+                setInterval(function() {
+                    if (addressModal && addressModal.style.display !== 'none') {
+                        checkAndInitMap();
+                    }
+                }, 1000);
+
+                // Konumumu Bul Butonu İşlevi
+                var findLocBtn = document.getElementById('find-location-btn');
+                if (findLocBtn) {
+                    findLocBtn.addEventListener('click', function(e) {
+                        e.preventDefault();
+                        if (navigator.geolocation) {
+                            var originalText = this.innerHTML;
+                            this.innerHTML = '⏳';
+                            this.style.pointerEvents = 'none';
+                            
+                            navigator.geolocation.getCurrentPosition(function(position) {
+                                var pos = { lat: position.coords.latitude, lng: position.coords.longitude };
+                                
+                                if (window.customAddressMap && window.customAddressMarker) {
+                                    window.customAddressMap.setCenter(pos);
+                                    window.customAddressMap.setZoom(17);
+                                    window.customAddressMarker.setPosition(pos);
+                                    
+                                    fetch('/Home/ReverseGeocodeGoogle?lat=' + pos.lat + '&lon=' + pos.lng)
+                                        .then(r => r.json())
+                                        .then(data => {
+                                            if (data.success && data.formattedAddress) {
+                                                var searchInput = document.getElementById('address-search-input');
+                                                if (searchInput) {
+                                                    searchInput.value = data.formattedAddress;
+                                                    var clrBtn = document.getElementById('clear-address-input');
+                                                    if (clrBtn) clrBtn.style.display = 'block';
+                                                    var locBtn = document.getElementById('find-location-btn');
+                                                    if (locBtn) locBtn.style.display = 'none';
+                                                }
+                                            }
+                                        }).catch(e => console.error(e));
+                                }
+                                
+                                findLocBtn.innerHTML = originalText;
+                                findLocBtn.style.pointerEvents = 'auto';
+                            }, function() {
+                                alert('Konumunuz alınamadı. Lütfen tarayıcı ayarlarından izin verin.');
+                                findLocBtn.innerHTML = originalText;
+                                findLocBtn.style.pointerEvents = 'auto';
+                            });
+                        } else {
+                            alert('Tarayıcınız konum özelliğini desteklemiyor.');
+                        }
+                    });
+                }
+            });
+        </script>
+
+  
+    
+    
+    
+    
+    
+    <div class="offcanvas offcanvas-end" tabindex="-1" id="globalCartOffcanvas" aria-labelledby="globalCartOffcanvasLabel" style="width: 400px; border-left: none; box-shadow: -5px 0 15px rgba(0,0,0,0.05);">
+        <div class="offcanvas-header border-bottom" style="padding-top: @(ViewData["HideRestoranTab"] == null || ViewData["HideNavbarSearch"] == null ? "135px" : "85px");">
+            <h5 class="offcanvas-title fw-bold" id="globalCartOffcanvasLabel" style="color: #191919;">Sepetim</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+        </div>
+        <div class="offcanvas-body" id="global-cart-body" style="background-color: #f7f7f7;">
+            <!-- Cart content will be populated here -->
+        </div>
+    </div>
+
+    <script>
+        function updateGlobalCartUI() {
+            const savedCart = localStorage.getItem('shopping_cart');
+            let globalCart = [];
+            if (savedCart) {
+                try {
+                    let parsedCart = JSON.parse(savedCart);
+
+                    // Kendi kendine düzeltme: ID'si olmayan veya 0 olan hatalı ürünleri temizle
+                    const initialCount = parsedCart.length;
+                    globalCart = parsedCart.filter(item => item.id && item.id !== 0);
+
+                    if (globalCart.length !== initialCount) {
+                        localStorage.setItem('shopping_cart', JSON.stringify(globalCart));
+                    }
+                } catch (e) {
+                    console.error("Sepet verisi okunurken hata:", e);
+                }
+            }
+
+            const badge = document.getElementById('global-cart-badge');
+            const cartBody = document.getElementById('global-cart-body');
+
+            if (!badge || !cartBody) return;
+
+            let totalItems = globalCart.reduce((sum, item) => sum + item.quantity, 0);
+
+            if (totalItems > 0) {
+                badge.innerText = totalItems;
+                badge.style.display = 'flex';
+                badge.style.alignItems = 'center';
+                badge.style.justifyContent = 'center';
+            } else {
+                badge.style.display = 'none';
+            }
+
+            if (globalCart.length === 0) {
+                cartBody.innerHTML = `
+                    <div class="text-center py-5">
+                        <img src="/img/logo-placeholder-ys.svg" style="width: 80px; opacity: 0.2;" class="mb-4" />
+                        <h6 class="fw-bold" style="color: #191919;">Sepetiniz şu an boş</h6>
+                        <p class="text-muted small">Harika restoranlardan enfes yemekler eklemeye ne dersiniz?</p>
+                        <button class="btn btn-danger w-100 mt-3 py-2 fw-bold" data-bs-dismiss="offcanvas" style="border-radius: 8px; background-color: #ea004b;">
+                            Restoranları Keşfet
+                        </button>
+                    </div>`;
+                return;
+            }
+
+            // Group items by restaurant
+            const groupedCart = {};
+            globalCart.forEach(item => {
+                if (!groupedCart[item.restaurantId]) {
+                    groupedCart[item.restaurantId] = {
+                        restaurantName: item.restaurantName || "Restoran",
+                        items: [],
+                        total: 0
+                    };
+                }
+                groupedCart[item.restaurantId].items.push(item);
+                groupedCart[item.restaurantId].total += (item.price * item.quantity);
+            });
+
+            let html = '';
+            for (const [rId, group] of Object.entries(groupedCart)) {
+                html += `
+                    <div class="bg-white p-3 mb-3" style="border-radius: 12px; border: 1px solid #ebebeb;">
+                        <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+                            <h6 class="fw-bold mb-0 text-truncate" style="max-width: 80%;"><a href="/Home/Menu?restaurantId=${rId}" style="color:inherit; text-decoration:none;">${group.restaurantName}</a></h6>
+                            <a href="/Home/Menu?restaurantId=${rId}" class="small text-danger text-decoration-none">Git ></a>
+                        </div>
+                        <div class="mb-3">
+                `;
+
+                group.items.forEach(item => {
+                    html += `
+                        <div class="d-flex align-items-center mb-3">
+                            <img src="${item.image}" style="width: 48px; height: 48px; border-radius: 8px; object-fit: cover; margin-right: 12px; border: 1px solid #eee;" 
+                                 onerror="this.src='/img/logo-placeholder-ys.svg'"/>
+                            <div style="flex: 1;">
+                                <div class="small fw-bold text-dark" style="line-height: 1.2;">${item.name}</div>
+                                <div class="small text-muted">${item.price.toLocaleString('tr-TR', {style: 'currency', currency: 'TRY'})}</div>
+                            </div>
+                            <div class="d-flex align-items-center gap-2 ms-2">
+                                <button class="btn btn-sm p-0 d-flex align-items-center justify-content-center" 
+                                        style="width: 24px; height: 24px; border: 1px solid #ddd; border-radius: 4px; background: #fff;"
+                                        onclick="updateGlobalCartItem(${item.id}, ${item.restaurantId}, -1)">-</button>
+                                <span class="small fw-bold" style="width: 16px; text-align: center;">${item.quantity}</span>
+                                <button class="btn btn-sm p-0 d-flex align-items-center justify-content-center" 
+                                        style="width: 24px; height: 24px; border: 1px solid #ddd; border-radius: 4px; background: #fff;"
+                                        onclick="updateGlobalCartItem(${item.id}, ${item.restaurantId}, 1)">+</button>
+                            </div>
+                        </div>
+                    `;
+                });
+
+                html += `
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center mt-2 pt-2 border-top">
+                            <span class="fw-bold small text-muted">Ara Toplam</span>
+                            <span class="fw-bold text-dark">${group.total.toLocaleString('tr-TR', {style: 'currency', currency: 'TRY'})}</span>
+                        </div>
+                        <button class="btn btn-danger w-100 fw-bold mt-3 py-2" style="border-radius: 8px; background-color: #ea004b;" onclick="proceedToCheckout(${rId})">
+                            Ödemeye Git
+                        </button>
+                    </div>
+                `;
+            }
+
+            cartBody.innerHTML = html;
+        }
+
+        function updateGlobalCartItem(id, restaurantId, change) {
+            const savedCart = localStorage.getItem('shopping_cart');
+            if (!savedCart) return;
+            let globalCart = JSON.parse(savedCart);
+
+            const index = globalCart.findIndex(item => item.id === id && item.restaurantId === restaurantId);
+            if (index > -1) {
+                if (change > 0) {
+                    globalCart[index].quantity += 1;
+                } else if (change < 0) {
+                    if (globalCart[index].quantity > 1) {
+                        globalCart[index].quantity -= 1;
+                    } else {
+                        globalCart.splice(index, 1);
+                    }
+                }
+                localStorage.setItem('shopping_cart', JSON.stringify(globalCart));
+                updateGlobalCartUI();
+
+                // If we are on the menu page, update its local UI too
+                if (typeof updateCartUI === 'function' && typeof cart !== 'undefined') {
+                    cart = JSON.parse(localStorage.getItem('shopping_cart')); // re-read from storage
+                    updateCartUI();
+                }
+            }
+        }
+        document.addEventListener('DOMContentLoaded', updateGlobalCartUI);
+        window.addEventListener('storage', (e) => {
+            if (e.key === 'shopping_cart') {
+                updateGlobalCartUI();
+            }
+        });
+
+        function proceedToCheckout(restaurantId) {
+            if (!restaurantId) {
+                return;
+            }
+            window.location.href = '/Home/Checkout?restaurantId=' + restaurantId;
+        }
+    </script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

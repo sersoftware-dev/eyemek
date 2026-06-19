@@ -1,0 +1,214 @@
+@model EyemekpazariCore.Models.MyOrdersViewModel
+@{
+    ViewData["Title"] = "Siparişlerim";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    .nav-tabs .nav-link {
+        border: 1px solid transparent;
+        border-top-left-radius: .375rem;
+        border-top-right-radius: .375rem;
+        color: #6c757d;
+        font-weight: 600;
+        background-color: #f8f9fa;
+        border-color: #dee2e6;
+        margin-bottom: -1px;
+    }
+
+    .nav-tabs .nav-link.active {
+        color: #ea004b;
+        background-color: #fff;
+        border-color: #dee2e6 #dee2e6 #fff;
+    }
+    
+    .tab-content {
+        border: 1px solid #dee2e6;
+        border-top: none;
+        padding: 2rem 1.5rem;
+        background-color: #fff;
+        border-radius: 0 0 .375rem .375rem;
+    }
+</style>
+
+<div class="container py-5 mt-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <h3 class="fw-bold mb-4" style="color: #191919;">Siparişlerim</h3>
+
+            <!-- Nav tabs -->
+            <ul class="nav nav-tabs" id="myOrdersTab" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="active-orders-tab" data-bs-toggle="tab" data-bs-target="#active-orders-pane" type="button" role="tab" aria-controls="active-orders-pane" aria-selected="true">
+                        Aktif Siparişlerim
+                        @if (Model.ActiveOrders.Any())
+                        {
+                            <span class="badge rounded-pill bg-danger ms-1">@Model.ActiveOrders.Count</span>
+                        }
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="passive-orders-tab" data-bs-toggle="tab" data-bs-target="#passive-orders-pane" type="button" role="tab" aria-controls="passive-orders-pane" aria-selected="false">
+                        Geçmiş Siparişlerim
+                    </button>
+                </li>
+            </ul>
+
+            <!-- Tab content -->
+            <div class="tab-content" id="myOrdersTabContent">
+                <div class="tab-pane fade show active" id="active-orders-pane" role="tabpanel" aria-labelledby="active-orders-tab" tabindex="0">
+                    @if (Model.ActiveOrders.Any())
+                    {
+                        foreach (var order in Model.ActiveOrders)
+                        {
+                            <div class="order-card-wrapper" data-order-id="@order.OrderId">
+                                <partial name="_OrderCard" model="order" />
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div class="text-center text-muted py-5">
+                            <p class="mb-0">Şu anda aktif bir siparişiniz bulunmamaktadır.</p>
+                        </div>
+                    }
+                </div>
+                <div class="tab-pane fade" id="passive-orders-pane" role="tabpanel" aria-labelledby="passive-orders-tab" tabindex="0">
+                    @if (Model.PassiveOrders.Any())
+                    {
+                        foreach (var order in Model.PassiveOrders)
+                        {
+                            <partial name="_OrderCard" model="order" />
+                        }
+                    }
+                    else
+                    {
+                        <div class="text-center text-muted py-5">
+                            <p class="mb-0">Daha önce hiç sipariş vermediniz.</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        let activeOrderIds = [];
+        let pollingInterval;
+
+        function collectActiveOrderIds() {
+            const activeOrdersPane = document.getElementById('active-orders-pane');
+            if (!activeOrdersPane) return [];
+
+            const orderWrappers = activeOrdersPane.querySelectorAll('.order-card-wrapper');
+            const ids = Array.from(orderWrappers).map(wrapper => wrapper.dataset.orderId);
+            return ids;
+        }
+
+        async function pollForUpdates() {
+            if (activeOrderIds.length === 0) {
+                if (pollingInterval) {
+                    clearInterval(pollingInterval);
+                }
+                return;
+            }
+
+            try {
+                const response = await fetch('/Home/GetOrderUpdates', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(activeOrderIds)
+                });
+
+                if (!response.ok) {
+                    console.error('Polling request failed:', response.statusText);
+                    return;
+                }
+
+                const data = await response.json();
+
+                if (data.success && data.updates) {
+                    let stillActiveIds = [];
+                    data.updates.forEach(update => {
+                        // Sipariş Durumunu Güncelle
+                        const statusSpan = document.getElementById(`order-status-${update.orderId}`);
+                        if (statusSpan && statusSpan.innerText !== update.orderStatusName) {
+                            statusSpan.innerText = update.orderStatusName;
+                            // Görsel geri bildirim için geçici bir vurgu efekti ekle
+                            statusSpan.style.transition = 'background-color 0.5s ease-in-out';
+                            statusSpan.style.backgroundColor = '#fff3cd'; // Açık sarı
+                            setTimeout(() => { statusSpan.style.backgroundColor = ''; }, 2500);
+                        }
+
+                        // Restoran Telefonunu Güncelle
+                        const phoneP = document.getElementById(`restaurant-phone-${update.orderId}`);
+                        if (phoneP && phoneP.innerText !== update.restaurantPhone) {
+                            phoneP.innerText = update.restaurantPhone;
+                        }
+
+                        // Sipariş artık aktif değilse, iptal bilgisini gizle ve takibi bırak.
+                        if (update.isActive) {
+                            stillActiveIds.push(update.orderId.toString());
+                        } else {
+                            // Sol tarafı iptal veya teslim zamanı ile güncelle
+                            const leftInfo = document.getElementById(`status-info-left-${update.orderId}`);
+                            if (leftInfo) {
+                                const timeLabel = update.orderStatusId === 4 ? "Teslim Zamanı" : (update.orderStatusId === 5 ? "İptal Zamanı" : "Durum Zamanı");
+                                const timeVal = update.finalStatusDateStr || "-";
+                                leftInfo.innerHTML = `<p class="mb-1 fw-bold text-dark" style="font-size: 0.95rem;">${timeLabel}</p><p class="mb-0 text-dark" style="font-size: 0.9rem;">${timeVal}</p>`;
+                            }
+
+                            // Kartı "Geçmiş Siparişlerim" sekmesine taşı
+                            const cardWrapper = document.querySelector(`.order-card-wrapper[data-order-id="${update.orderId}"]`);
+                            const activePane = document.getElementById('active-orders-pane');
+                            const passivePane = document.getElementById('passive-orders-pane');
+
+                            if (cardWrapper && activePane.contains(cardWrapper)) {
+                                // Geçmiş siparişlerdeki "Daha önce sipariş vermediniz" yazısını kaldır
+                                const passiveEmptyMsg = passivePane.querySelector('.text-center');
+                                if (passiveEmptyMsg) passiveEmptyMsg.remove();
+
+                                // Kartı geçmiş siparişlerin en üstüne ekle
+                                passivePane.insertBefore(cardWrapper, passivePane.firstChild);
+
+                                // Aktif siparişler rozetini (badge) güncelle
+                                const activeBadge = document.querySelector('#active-orders-tab .badge');
+                                if (activeBadge) {
+                                    let count = parseInt(activeBadge.innerText);
+                                    count--;
+                                    if (count <= 0) activeBadge.remove();
+                                    else activeBadge.innerText = count;
+                                }
+
+                                // Eğer aktif sipariş kalmadıysa, boş mesajını göster
+                                if (activePane.querySelectorAll('.order-card-wrapper').length === 0) {
+                                    activePane.innerHTML = `<div class="text-center text-muted py-5"><p class="mb-0">Şu anda aktif bir siparişiniz bulunmamaktadır.</p></div>`;
+                                }
+                            }
+                        }
+                    });
+
+                    // Bir sonraki sorgu için sadece hala aktif olan siparişlerin ID'lerini tut
+                    activeOrderIds = stillActiveIds;
+                }
+            } catch (error) {
+                console.error('An error occurred during polling:', error);
+            }
+        }
+
+        function startPolling() {
+            activeOrderIds = collectActiveOrderIds();
+            if (activeOrderIds.length > 0) {
+                // Sayfa yüklenince hemen ve ardından her 20 saniyede bir kontrol et.
+                pollForUpdates();
+                pollingInterval = setInterval(pollForUpdates, 20000);
+            }
+        }
+
+        startPolling();
+    });
+</script>
+}

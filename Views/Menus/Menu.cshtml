@@ -1,0 +1,1085 @@
+@using EyemekpazariCore.Models
+@model IEnumerable<MenuModel>
+    @{
+    var restaurant = ViewBag.Restaurant as Restaurants2;
+    ViewData["Title"] = restaurant?.RestaurantName ?? "Menü";
+    ViewData["HideNavbarSearch"] = true;
+    ViewData["HideRestoranTab"] = true;
+    }
+
+    <style>
+        body {
+            background-color: #fcfcfc;
+        }
+
+        .restaurant-header {
+            background: #fff;
+            padding: 30px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .restaurant-info h1 {
+            font-size: 28px;
+            font-weight: 800;
+            margin-bottom: 5px;
+            color: #191919;
+        }
+
+        .restaurant-meta {
+            display: flex;
+            gap: 12px;
+            color: #6a6a6a;
+            font-size: 14px;
+            align-items: center;
+        }
+
+        .rating-badge {
+            background: #ea004b;
+            color: #fff;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-weight: 700;
+        }
+
+        /* KRİTİK: STICKY ARAMA KUTUSU */
+        .menu-search-sticky-container {
+            position: -webkit-sticky;
+            position: sticky;
+            top: 60px;
+            /* Navbar yüksekliği (140px) ile tam uyumlu */
+            z-index: 1020;
+            background: #ffffff;
+            padding: 15px 0;
+            border-bottom: 1px solid #ebebeb;
+            width: 100%;
+            transition: box-shadow 0.3s ease;
+        }
+
+        /* Menü Grid Düzeni */
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            align-items: start;
+            min-height: 600px;
+            /* Arama yaparken sayfanın zıplamasını engeller */
+        }
+
+        .menu-item-card {
+            background: #fff;
+            border: 1px solid #ebebeb;
+            border-radius: 12px;
+            padding: 16px;
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            height: 160px;
+            box-sizing: border-box;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .menu-item-card:hover {
+            border-color: #ea004b;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .menu-item-info {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .menu-item-info h3 {
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 6px;
+            color: #191919;
+        }
+
+        cd .menu-item-info p {
+            font-size: 13px;
+            color: #6a6a6a;
+            line-height: 1.4;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .menu-item-price {
+            font-size: 16px;
+            font-weight: 700;
+            color: #191919;
+        }
+
+        .menu-item-image {
+            width: 110px;
+            height: 110px;
+            object-fit: cover;
+            border-radius: 12px;
+        }
+
+        /* Yeni Resim Kapsayıcı Modeli */
+        .menu-item-image-container {
+            position: relative;
+            width: 110px;
+            height: 110px;
+            flex-shrink: 0;
+        }
+
+        .add-btn {
+            background: #fff;
+            border: 1px solid #ebebeb;
+            color: #ea004b;
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            font-weight: bold;
+            position: absolute;
+            bottom: -5px;
+            /* Resmin biraz dışına taşması için */
+            right: -5px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            z-index: 5;
+            transition: all 0.2s;
+        }
+
+        .add-btn:hover {
+            background: #ea004b;
+            color: #fff;
+            border-color: #ea004b;
+            transform: scale(1.1);
+        }
+
+        /* Adres Sorgulama Modalı CSS */
+        #address-prompt-modal-wrapper {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 2000;
+        }
+
+        #address-prompt-modal-backdrop {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+        }
+
+        #address-prompt-modal-content {
+            position: relative;
+            background: #fff;
+            width: 90%;
+            max-width: 400px;
+            margin: 15% auto;
+            border-radius: 12px;
+            padding: 30px;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .address-prompt-icon {
+            background: #fdf2f4;
+            color: #ea004b;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+        }
+
+        .address-prompt-title {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            color: #191919;
+        }
+
+        .address-prompt-text {
+            font-size: 15px;
+            color: #6a6a6a;
+            margin-bottom: 25px;
+            line-height: 1.5;
+        }
+
+        .address-prompt-btn {
+            background: #ea004b;
+            color: #fff;
+            border: none;
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .address-prompt-btn:hover {
+            background: #d40044;
+        }
+
+        .address-prompt-close {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            cursor: pointer;
+            color: #999;
+        }
+
+        /* Hizmet Dışı Modalı CSS */
+        #out-of-service-modal-wrapper {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 2000;
+        }
+
+        #out-of-service-modal-backdrop {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+        }
+
+        #out-of-service-modal-content {
+            position: relative;
+            background: #fff;
+            width: 90%;
+            max-width: 400px;
+            margin: 15% auto;
+            border-radius: 12px;
+            padding: 30px;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .out-of-service-icon {
+            background: #fdf2f4;
+            color: #ea004b;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+        }
+
+        .out-of-service-title {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            color: #191919;
+            line-height: 1.4;
+        }
+
+        .out-of-service-text {
+            font-size: 15px;
+            color: #6a6a6a;
+            margin-bottom: 25px;
+            line-height: 1.5;
+        }
+
+        .out-of-service-btn-primary {
+            background: #ea004b;
+            color: #fff;
+            border: none;
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background 0.2s;
+            margin-bottom: 10px;
+        }
+
+        .out-of-service-btn-secondary {
+            background: #fff;
+            color: #ea004b;
+            border: 1px solid #ea004b;
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .out-of-service-btn-primary:hover {
+            background: #d40044;
+        }
+
+        .out-of-service-btn-secondary:hover {
+            background: #fdf2f4;
+        }
+
+        .out-of-service-close {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            cursor: pointer;
+            color: #999;
+            font-size: 24px;
+            line-height: 1;
+            font-weight: bold;
+        }
+
+        /* Kategori Sekmeleri */
+        .category-tabs-container {
+            border-bottom: 1px solid #ebebeb;
+            background: #fff;
+            overflow-x: auto;
+            white-space: nowrap;
+            padding: 5px 0;
+            scrollbar-width: none;
+            /* Firefox */
+        }
+
+        .category-tabs-container::-webkit-scrollbar {
+            display: none;
+        }
+
+        /* Chrome/Safari */
+
+        .category-tab {
+            display: inline-block;
+            padding: 10px 20px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #6a6a6a;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.2s;
+        }
+
+        .category-tab:hover {
+            color: #ea004b;
+        }
+
+        .category-tab.active {
+            color: #ea004b;
+            border-bottom-color: #ea004b;
+        }
+
+        .cart-sidebar-sticky {
+            position: -webkit-sticky;
+            position: sticky;
+            top: 160px;
+            /* Arama kutusu (78px) + Kategori sekmeleri (~50px) + Navbar (140px) */
+            z-index: 1010;
+        }
+
+        @@media (max-width: 992px) {
+            .menu-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .cart-sidebar-sticky {
+                position: static;
+                margin-top: 20px;
+            }
+
+            .menu-search-sticky-container {
+                top: 80px;
+            }
+
+            .category-tabs-container {
+                top: 158px;
+                position: sticky;
+                z-index: 1019;
+            }
+        }
+    </style>
+
+    @if (restaurant != null)
+    {
+    <div class="restaurant-header">
+        <div class="container">
+            <div class="d-flex align-items-center">
+                <img src="@(Model.FirstOrDefault()?.menu?.LogoPath ?? "/img/logo-placeholder-ys.svg")"
+                    style="width: 80px; height: 80px; border-radius: 12px; margin-right: 20px; object-fit: cover;" />
+                <div class="restaurant-info">
+                    <h1>@restaurant.RestaurantName</h1>
+                    <div class="restaurant-meta">
+                        <div class="rating-badge">★ 4.4</div>
+                        <span>(100+ değerlendirme)</span>
+                        <span>•</span>
+                        <span>@restaurant.District?.name, @restaurant.Province?.name</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    }
+
+    <!-- Arama Kutusu ve Kategori Sekmeleri BİRLİKTE -->
+    <div class="menu-search-sticky-container" id="menu-search-sticky">
+        <div class="container">
+            <div class="d-flex align-items-center gap-3">
+                <!-- Arama Kutusu -->
+                <div class="menu-search-wrapper" style="flex: 0 0 280px;">
+                    <svg class="search-icon-fixed" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                    <input type="text" id="menu-inner-search" class="menu-search-input" placeholder="Menü içinde ara..."
+                        autocomplete="off" />
+                </div>
+
+                <!-- Kategori Sekmeleri (Yanda) -->
+                <div class="category-tabs-row"
+                    style="flex: 1; overflow-x: auto; white-space: nowrap; scrollbar-width: none;">
+                    <div class="category-tab active" data-category="all">Tümü</div>
+                    @foreach (var catName in Model.OrderBy(m => m.categoryId).Select(m =>
+                    m.categoryName).Distinct().Where(n => !string.IsNullOrEmpty(n) && n != "Diğer"))
+                    {
+                    <div class="category-tab" data-category="@catName">@catName</div>
+                    }
+                    @if (Model.Any(m => m.categoryName == "Diğer"))
+                    {
+                    <div class="category-tab" data-category="Diğer">Diğer</div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        .category-tabs-row::-webkit-scrollbar {
+            display: none;
+        }
+
+        .category-tab {
+            display: inline-block;
+            padding: 12px 18px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #6a6a6a;
+            cursor: pointer;
+            transition: all 0.2s;
+            border-bottom: 3px solid transparent;
+        }
+
+        .category-tab.active {
+            color: #ea004b;
+            border-bottom-color: #ea004b;
+        }
+
+        /* Mobilde alt alta gelmesi için ayar */
+        @@media (max-width: 768px) {
+            #menu-search-sticky .d-flex {
+                flex-direction: column;
+                align-items: stretch !important;
+                gap: 10px !important;
+            }
+
+            .menu-search-wrapper {
+                flex: 0 0 auto !important;
+            }
+        }
+
+      
+
+
+    .product-price {
+        font-size: 18px;
+        font-weight: 700;
+        color: #d56060;
+        letter-spacing: -0.01em;
+        white-space: nowrap;
+    }
+    </style>
+
+    <div class="container mt-4">
+        <div class="row">
+            <div class="col-lg-9">
+                <div id="menu-grid-container">
+                    @foreach (var group in Model.OrderBy(m => m.categoryId).GroupBy(m => m.categoryName ?? "Diğer"))
+                    {
+                    <div class="category-section mb-5" id="cat-@group.Key.Replace(" ", " -")">
+                        <h2 class="fw-bold mb-4"
+                            style="font-size: 24px; color: #191919; border-bottom: 2px solid #f2f2f2; padding-bottom: 10px;">
+                            @group.Key
+                        </h2>
+                        <div class="menu-grid">
+                            @foreach (var item in group)
+                            {
+
+                            <div class="card">
+
+                                <span class="product-name">
+                                    @(item.menu.MenuName)
+                                    <div class="product-volume-wrapper">
+                                        <small>@item.menu?.MenuName</small>
+                                        <div class="volume-tooltip">@item.menu?.MenuName</div>
+                                    </div>
+                                </span>
+
+                                <div class="price-action-container">
+                                        <span class="product-price">   
+                                            @(item.fiyatlar != null ? item.fiyatlar.Price.ToString("C2") : "Fiyat Yok")
+  
+                                        </span>
+
+                                    <button class="add-to-cart-btn" id="btn-"
+                                        onclick="addToCart(${product.id})" aria-label="Sepete Ekle">
+                                        <svg viewBox="0 0 24 24">
+                                            <g class="full-cart-items">
+                                                <rect x="8" y="6" width="4" height="6" rx="0.5"></rect>
+                                                <rect x="11" y="3" width="5" height="9" rx="0.5"></rect>
+                                                <path d="M15 7a2 2 0 0 1 4 0v5"></path>
+                                                <line x1="9" y1="9" x2="19" y2="9"></line>
+                                            </g>
+                                            <circle cx="9" cy="21" r="1"></circle>
+                                            <circle cx="20" cy="21" r="1"></circle>
+                                            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6">
+                                            </path>
+                                        </svg>
+                                    </button>
+                                </div>
+                            </div>
+                            /*
+                            <div class="menu-item-card" data-name="@(item.menu?.MenuName?.ToLower() ?? "")"
+                                data-category="@(item.categoryName ?? " Diğer")"
+                                data-price="@(item.fiyatlar?.Price ?? 0)">
+                                <div class="menu-item-info">
+                                    <h3>@item.menu?.MenuName</h3>
+                                    <p>@item.menu?.Description</p>
+                                    <div class="mt-auto">
+                                        <span class="menu-item-price">@(item.fiyatlar != null ?
+                                            item.fiyatlar.Price.ToString("C2") : "Fiyat Yok")</span>
+                                    </div>
+                                </div>
+                                <div class="menu-item-image-container">
+                                    @if (!string.IsNullOrEmpty(item.menu?.LogoPath))
+                                    {
+                                    <img src="@item.menu.LogoPath" class="menu-item-image" alt="@item.menu.MenuName"
+                                        asp-append-version="true" />
+                                    }
+                                    else
+                                    {
+                                    <div class="menu-item-image"
+                                        style="background: #f7f7f7; display: flex; align-items: center; justify-content: center;">
+                                        <img src="/img/logo-placeholder-ys.svg" style="width: 40px; opacity: 0.2;"
+                                            asp-append-version="true" />
+                                    </div>
+                                    }
+                                    <button class="add-btn"
+                                        onclick="addToCart(event, @(item.menu?.Id ?? 0), '@(item.menu?.MenuName?.Replace("'", "\\'"))', @(item.fiyatlar?.Price.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "
+                                        0"), '@(string.IsNullOrEmpty(item.menu?.LogoPath) || item.menu.LogoPath == "0" ? "/img/logo-placeholder-ys.svg" : Url.Content(item.menu.LogoPath))'
+                                        , @(restaurant?.Id ?? 0))">+</button>
+                                </div>
+                            </div>
+
+                            */
+
+                            }
+                        </div>
+                    </div>
+                    }
+                </div>
+                <div id="no-result" style="display:none;" class="text-center py-5">
+                    <h5 class="text-muted">Ürün bulunamadı.</h5>
+                </div>
+            </div>
+
+            <div class="col-lg-3">
+                <div class="cart-sidebar-sticky">
+                    <div class="p-3 bg-white" style="border: 1px solid #ebebeb; border-radius: 12px; min-height: 200px;"
+                        id="cart-container">
+                        <h5 class="fw-bold mb-3" style="color: #191919;">Sepetim</h5>
+
+                        <!-- Boş Sepet Görünümü -->
+                        <div id="cart-empty" class="text-center py-4">
+                            <img src="/img/logo-placeholder-ys.svg" style="width: 50px; opacity: 0.2;" class="mb-3" />
+                            <p class="text-muted small">Sepetiniz henüz boş.</p>
+                        </div>
+
+                        <!-- Sepet Ürünleri Listesi -->
+                        <div id="cart-items" style="display:none;">
+                            <!-- Ürünler buraya JS ile eklenecek -->
+                        </div>
+
+                        <!-- Alt Toplam ve Sipariş Ver Butonu -->
+                        <div id="cart-summary"
+                            style="display:none; border-top: 1px solid #eee; padding-top: 15px; margin-top: 15px;">
+                            <div class="d-flex justify-content-between mb-3">
+                                <span class="fw-bold">Toplam:</span>
+                                <span class="fw-bold text-danger" id="cart-total">0,00 TL</span>
+                            </div>
+                            <button id="checkout-button" class="btn btn-danger w-100 fw-bold py-2"
+                                style="border-radius: 8px; background-color: #ea004b;"
+                                onclick="proceedToCheckout(@(restaurant?.Id ?? 0))">
+                                Siparişi Tamamla
+                            </button>
+                            <div id="min-basket-warning" class="text-danger small mt-2 text-center"
+                                style="display:none;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Adres Sorgulama Modalı -->
+    <div id="address-prompt-modal-wrapper">
+        <div id="address-prompt-modal-backdrop"></div>
+        <div id="address-prompt-modal-content">
+            <div class="address-prompt-close" id="address-prompt-close">&times;</div>
+            <div class="address-prompt-icon">
+                <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                    <circle cx="12" cy="10" r="3"></circle>
+                </svg>
+            </div>
+            <div class="address-prompt-title">Adresiniz nedir?</div>
+            <div class="address-prompt-text">
+                <strong>@restaurant?.RestaurantName</strong> restoranının semtinize teslimat yapıp yapmadığını kontrol
+                edeceğiz.
+            </div>
+            <button class="address-prompt-btn" id="address-prompt-select-btn">Adres Seç</button>
+        </div>
+    </div>
+
+    <!-- Hizmet Dışı Modalı -->
+    <div id="out-of-service-modal-wrapper">
+        <div id="out-of-service-modal-backdrop"></div>
+        <div id="out-of-service-modal-content">
+            <div class="out-of-service-close" onclick="closeOutOfServiceModal()">&times;</div>
+            <div class="out-of-service-icon">
+                <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <line x1="15" y1="9" x2="9" y2="15"></line>
+                    <line x1="9" y1="9" x2="15" y2="15"></line>
+                </svg>
+            </div>
+            <div class="out-of-service-title" id="out-of-service-title">
+                <strong>@restaurant?.RestaurantName</strong> konumundan biraz uzak.
+            </div>
+            <div class="out-of-service-text">
+                Diğer restoranlara göz atın veya konumunuzu değiştirin.
+            </div>
+            <button class="out-of-service-btn-primary" id="out-of-service-change-btn">Konumu Değiştir</button>
+            <button class="out-of-service-btn-secondary" id="out-of-service-browse-btn">Diğer Restoranlara Göz
+                At</button>
+        </div>
+    </div>
+
+    <script>
+        let cart = [];
+        // SAYFA YÜKLENDİĞİNDE SEPETİ YEREL HAFIZADAN OKU
+        document.addEventListener('DOMContentLoaded', function() {
+            const savedCart = localStorage.getItem('shopping_cart');
+            if (savedCart) {
+                try {
+                    cart = JSON.parse(savedCart);
+                    // Kendi kendine düzeltme: ID'si olmayan veya 0 olan hatalı ürünleri temizle
+                    const initialCount = cart.length;
+                    cart = cart.filter(item => item.id && item.id !== 0);
+                    if (cart.length !== initialCount) {
+                        console.warn("Hatalı sepet öğeleri temizlendi.");
+                        saveCart();
+                    }
+                    updateCartUI();
+                } catch (e) {
+                    console.error("Sepet verisi okunurken hata:", e);
+                    cart = [];
+                }
+            }
+        });
+
+        function saveCart() {
+            localStorage.setItem('shopping_cart', JSON.stringify(cart));
+        }
+
+        function showAddressPromptModal() {
+            document.getElementById('address-prompt-modal-wrapper').style.display = 'block';
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeAddressPromptModal() {
+            document.getElementById('address-prompt-modal-wrapper').style.display = 'none';
+            document.body.style.overflow = '';
+        }
+
+        function showOutOfServiceModal() {
+            document.getElementById('out-of-service-modal-wrapper').style.display = 'block';
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeOutOfServiceModal() {
+            document.getElementById('out-of-service-modal-wrapper').style.display = 'none';
+            document.body.style.overflow = '';
+        }
+
+        function addToCart(event, id, name, price, image, restaurantId) {
+            if (event) event.stopPropagation();
+            // ADRES KONTROLÜ
+            const addressHeader = document.querySelector('.address-label-highlighted-header');
+            if (addressHeader && addressHeader.innerText.trim() === "Yeni Adres") {
+                showAddressPromptModal();
+                return;
+            }
+            // HİZMET ALANI KONTROLÜ
+            if (window.foundLocationData && window.foundLocationData.neighborhood) {
+                const neighborhood = window.foundLocationData.neighborhood;
+                const district = window.foundLocationData.district || "";
+                const province = window.foundLocationData.province || "";
+                let isAdded = false;
+                fetch(
+                        `/Home/CheckServiceArea?restaurantId=${restaurantId}&neighborhoodName=${encodeURIComponent(neighborhood)}&districtName=${encodeURIComponent(district)}&provinceName=${encodeURIComponent(province)}`)
+                    .then(res => res.json())
+                    .then(data => {
+                        if (data.success) {
+                            // Minimum tutarı yerel hafızaya kaydet (Anasayfa sepeti için)
+                            const minAmounts = JSON.parse(localStorage.getItem('min_basket_amounts') || '{}');
+                            minAmounts[restaurantId] = data.minBasketAmount || 0;
+                            localStorage.setItem('min_basket_amounts', JSON.stringify(minAmounts));
+                            isAdded = true;
+                            proceedAddToCart(id, name, price, image, restaurantId);
+                        } else {
+                            showOutOfServiceModal();
+                        }
+                    })
+                    .catch(err => {
+                        console.error("Hizmet kontrolü hatası:", err);
+                        if (!isAdded) {
+                            proceedAddToCart(id, name, price, image, restaurantId);
+                        }
+                    });
+            } else {
+                proceedAddToCart(id, name, price, image, restaurantId);
+            }
+        }
+
+        function proceedAddToCart(id, name, price, image, restaurantId) {
+            try {
+                const safeImage = (!image || image === "0") ? "/img/logo-placeholder-ys.svg" : image;
+                const currentRestaurantName = @Html.Raw(Json.Serialize(restaurant ? .RestaurantName ? ? "Restoran"));
+                const existingItem = cart.find(item => item.id === id && item.restaurantId === restaurantId);
+                if (existingItem) {
+                    existingItem.quantity += 1;
+                } else {
+                    cart.push({
+                        id,
+                        name,
+                        price,
+                        quantity: 1,
+                        image: safeImage,
+                        restaurantId: restaurantId,
+                        restaurantName: currentRestaurantName
+                    });
+                }
+                saveCart();
+                updateCartUI();
+                if (typeof updateGlobalCartUI === "function") updateGlobalCartUI();
+            } catch (e) {
+                console.error("Sepete ürün ekleme veya UI güncelleme hatası:", e);
+            }
+        }
+
+        function removeFromCart(id, restaurantId) {
+            const index = cart.findIndex(item => item.id === id && item.restaurantId === restaurantId);
+            if (index > -1) {
+                if (cart[index].quantity > 1) {
+                    cart[index].quantity -= 1;
+                } else {
+                    cart.splice(index, 1);
+                }
+            }
+            saveCart();
+            updateCartUI();
+            if (typeof updateGlobalCartUI === "function") updateGlobalCartUI();
+        }
+
+        function updateCartUI() {
+            const cartEmpty = document.getElementById('cart-empty');
+            const cartItemsDiv = document.getElementById('cart-items');
+            const cartSummary = document.getElementById('cart-summary');
+            const cartTotalSpan = document.getElementById('cart-total');
+            const currentRestaurantId = @(restaurant ? .Id ? ? 0);
+            const localCart = cart.filter(item => item.restaurantId === currentRestaurantId);
+            if (localCart.length === 0) {
+                cartEmpty.style.display = 'block';
+                cartItemsDiv.style.display = 'none';
+                cartSummary.style.display = 'none';
+                return;
+            }
+            cartEmpty.style.display = 'none';
+            cartItemsDiv.style.display = 'block';
+            cartSummary.style.display = 'block';
+            let total = 0;
+            cartItemsDiv.innerHTML = localCart.map(item => {
+                total += item.price * item.quantity;
+                return `
+                <div class="d-flex align-items-center mb-3">
+                    <img src="${item.image}" style="width: 40px; height: 40px; border-radius: 8px; object-fit: cover; margin-right: 12px; border: 1px solid #eee;" 
+                         onerror="this.src='/img/logo-placeholder-ys.svg'"/>
+                    <div style="flex: 1;">
+                        <div class="small fw-bold text-dark" style="line-height: 1.2;">${item.name}</div>
+                        <div class="small text-muted">${item.price.toLocaleString('tr-TR', {style: 'currency', currency: 'TRY'})}</div>
+                    </div>
+                    <div class="d-flex align-items-center gap-2 ms-2">
+                        <button class="btn btn-sm p-0 d-flex align-items-center justify-content-center" 
+                                style="width: 22px; height: 22px; border: 1px solid #ddd; border-radius: 4px; background: #fff;"
+                                onclick="removeFromCart(${item.id || 0}, ${item.restaurantId || 0})">-</button>
+                        <span class="small fw-bold">${item.quantity}</span>
+                        <button class="btn btn-sm p-0 d-flex align-items-center justify-content-center" 
+                                style="width: 22px; height: 22px; border: 1px solid #ddd; border-radius: 4px; background: #fff;"
+                                onclick="addToCart(null, ${item.id || 0}, '${item.name.replace(/'/g, "\\'")}', ${item.price}, '${item.image}', ${item.restaurantId || 0})">+</button>
+                    </div>
+                </div>
+            `;
+            }).join('');
+            cartTotalSpan.innerText = total.toLocaleString('tr-TR', {
+                style: 'currency',
+                currency: 'TRY'
+            });
+            // Minimum Basket Amount Check
+            const checkoutBtn = document.getElementById('checkout-button');
+            const minBasketWarning = document.getElementById('min-basket-warning');
+            let allValid = true;
+            let warningText = "";
+            let rTotal = total; // localCart total
+            // LocalStorage'dan minimum sepet tutarlarını güvenle çek
+            const minAmounts = JSON.parse(localStorage.getItem('min_basket_amounts') || '{}');
+            const minAmount = minAmounts[currentRestaurantId] || 0;
+            if (minAmount > 0 && rTotal < minAmount) {
+                allValid = false;
+                warningText =
+                    `Bulunduğunuz konuma sipariş için en az ${minAmount.toLocaleString('tr-TR', {style: 'currency', currency: 'TRY'})}'lik ürün ekleyin.`;
+            }
+            if (checkoutBtn) {
+                checkoutBtn.disabled = !allValid;
+                checkoutBtn.style.opacity = allValid ? "1" : "0.6";
+                checkoutBtn.style.cursor = allValid ? "pointer" : "not-allowed";
+            }
+            if (minBasketWarning) {
+                if (!allValid) {
+                    minBasketWarning.innerText = warningText;
+                    minBasketWarning.style.display = 'block';
+                } else {
+                    minBasketWarning.style.display = 'none';
+                }
+            }
+        }
+        document.addEventListener('DOMContentLoaded', function() {
+            const searchInput = document.getElementById('menu-inner-search');
+            const stickyContainer = document.getElementById('menu-search-sticky');
+            const noResult = document.getElementById('no-result');
+            const categoryTabs = document.querySelectorAll('.category-tab');
+            // Adres Modalı Eventleri
+            document.getElementById('address-prompt-close').addEventListener('click', closeAddressPromptModal);
+            document.getElementById('address-prompt-modal-backdrop').addEventListener('click',
+                closeAddressPromptModal);
+            document.getElementById('address-prompt-select-btn').addEventListener('click', function() {
+                closeAddressPromptModal();
+                // Mevcut adres arama butonunu tetikle (site.js'deki modalı açar)
+                const addressBtn = document.getElementById('location-search-button');
+                if (addressBtn) addressBtn.click();
+            });
+            let activeCategory = 'all';
+            let activeSearchTerm = '';
+
+            function filterMenus() {
+                const scrollY = window.scrollY; // Mevcut scroll pozisyonunu kaydet
+                const sections = document.querySelectorAll('.category-section');
+                let anyMatch = false;
+                sections.forEach(section => {
+                    const cards = section.querySelectorAll('.menu-item-card');
+                    let sectionHasMatch = false;
+                    cards.forEach(card => {
+                        const name = card.getAttribute('data-name');
+                        const category = card.getAttribute('data-category');
+                        const matchesSearch = name.includes(activeSearchTerm);
+                        const matchesCategory = activeCategory === 'all' || category ===
+                            activeCategory;
+                        if (matchesSearch && matchesCategory) {
+                            card.style.display = 'flex';
+                            sectionHasMatch = true;
+                            anyMatch = true;
+                        } else {
+                            card.style.display = 'none';
+                        }
+                    });
+                    // Kategoride ürün varsa başlığı göster, yoksa gizle
+                    section.style.display = sectionHasMatch ? 'block' : 'none';
+                });
+                noResult.style.display = anyMatch ? 'none' : 'block';
+                // DOM güncellemesinden sonra scroll pozisyonunu geri yükle
+                requestAnimationFrame(() => window.scrollTo(0, scrollY));
+            }
+            // Arama Filtreleme
+            searchInput.addEventListener('input', function() {
+                activeSearchTerm = this.value.toLowerCase().trim();
+                filterMenus();
+            });
+            // Kategori Sekmeleri Tıklama
+            categoryTabs.forEach(tab => {
+                tab.addEventListener('click', function() {
+                    const category = this.getAttribute('data-category');
+                    categoryTabs.forEach(t => t.classList.remove('active'));
+                    this.classList.add('active');
+                    activeCategory = category;
+                    filterMenus();
+                });
+            });
+            // Scroll esnasında gölge efekti
+            window.addEventListener('scroll', function() {
+                if (window.scrollY > 100) {
+                    stickyContainer.classList.add('is-sticky');
+                } else {
+                    stickyContainer.classList.remove('is-sticky');
+                }
+            });
+            // Hizmet Dışı Modalı Eventleri
+            document.getElementById('out-of-service-modal-backdrop').addEventListener('click',
+                closeOutOfServiceModal);
+            document.getElementById('out-of-service-change-btn').addEventListener('click', function() {
+                closeOutOfServiceModal();
+                const addressBtn = document.getElementById('location-search-button');
+                if (addressBtn) addressBtn.click();
+            });
+            document.getElementById('out-of-service-browse-btn').addEventListener('click', function() {
+                const loc = window.foundLocationData;
+                if (loc && loc.neighborhood) {
+                    // Konum bilgisiyle ana sayfaya git
+                    window.location.href =
+                        `/?neighborhood=${encodeURIComponent(loc.neighborhood)}&district=${encodeURIComponent(loc.district || "")}&province=${encodeURIComponent(loc.province || "")}`;
+                } else {
+                    window.location.href = '/';
+                }
+            });
+            // ADRES DEĞİŞİMİNDE SEPET KONTROLÜ
+            window.addEventListener('addressFinalized', async function(e) {
+                const newLocation = e.detail;
+                if (!newLocation || !newLocation.neighborhood) return;
+                console.log("Adres kesinleşti, sepet kontrol ediliyor...", newLocation);
+                if (cart.length > 0) {
+                    const uniqueRestaurantIds = [...new Set(cart.map(item => item.restaurantId))];
+                    let removedAny = false;
+                    // Tüm restoranları paralel kontrol et (daha hızlı)
+                    const checks = uniqueRestaurantIds.map(async (rId) => {
+                        try {
+                            const response = await fetch(
+                                `/Home/CheckServiceArea?restaurantId=${rId}&neighborhoodName=${encodeURIComponent(newLocation.neighborhood)}&districtName=${encodeURIComponent(newLocation.district || "")}&provinceName=${encodeURIComponent(newLocation.province || "")}`
+                                );
+                            const data = await response.json();
+                            if (!data.success) {
+                                return rId;
+                            }
+                            // LocalStorage'a kaydet
+                            const minAmounts = JSON.parse(localStorage.getItem(
+                                'min_basket_amounts') || '{}');
+                            minAmounts[rId] = data.minBasketAmount || 0;
+                            localStorage.setItem('min_basket_amounts', JSON.stringify(
+                                minAmounts));
+                        } catch (err) {
+                            console.error(`Restoran ${rId} kontrol hatası:`, err);
+                        }
+                        return null;
+                    });
+                    const failedIds = (await Promise.all(checks)).filter(id => id !== null);
+                    if (failedIds.length > 0) {
+                        console.log("Hizmet vermeyen restoranlar bulundu, sepetten çıkarılıyor:",
+                            failedIds);
+                        // Sadece hizmet verenleri tut
+                        cart = cart.filter(item => !failedIds.includes(item.restaurantId));
+                        removedAny = true;
+                    }
+                    if (removedAny) {
+                        saveCart(); // Anlık LocalStorage güncellemesi
+                        updateCartUI(); // Anlık UI güncellemesi
+                        // Alert yerine daha yumuşak bir uyarı (isteğe bağlı)
+                        console.warn(
+                            "Bazı ürünler hizmet alanı dışı kaldığı için sepetten çıkarıldı.");
+                    }
+                }
+                // Mevcut sayfanın restoranı için kontrol (Modal göstermek için)
+                const currentRestaurantId = @(restaurant ? .Id ? ? 0);
+                if (currentRestaurantId > 0) {
+                    fetch(
+                            `/Home/CheckServiceArea?restaurantId=${currentRestaurantId}&neighborhoodName=${encodeURIComponent(newLocation.neighborhood)}&districtName=${encodeURIComponent(newLocation.district || "")}&provinceName=${encodeURIComponent(newLocation.province || "")}`)
+                        .then(res => res.json())
+                        .then(data => {
+                            if (!data.success) {
+                                showOutOfServiceModal();
+                            } else {
+                                const minAmounts = JSON.parse(localStorage.getItem(
+                                    'min_basket_amounts') || '{}');
+                                minAmounts[currentRestaurantId] = data.minBasketAmount || 0;
+                                localStorage.setItem('min_basket_amounts', JSON.stringify(
+                                    minAmounts));
+                                updateCartUI();
+                            }
+                        });
+                }
+            });
+            // Sayfa ilk yüklendiğinde de mevcut konum için akıllı filtreleme yap
+            async function initialCartCheck() {
+                const savedLocation = localStorage.getItem('selectedAddressData');
+                if (savedLocation && cart.length > 0) {
+                    const loc = JSON.parse(savedLocation);
+                    if (!loc.neighborhood) return;
+                    const uniqueIds = [...new Set(cart.map(item => item.restaurantId))];
+                    const checks = uniqueIds.map(async (rId) => {
+                        const res = await fetch(
+                            `/Home/CheckServiceArea?restaurantId=${rId}&neighborhoodName=${encodeURIComponent(loc.neighborhood)}&districtName=${encodeURIComponent(loc.district || "")}&provinceName=${encodeURIComponent(loc.province || "")}`
+                            );
+                        const data = await res.json();
+                        if (data.success) {
+                            const minAmounts = JSON.parse(localStorage.getItem(
+                                'min_basket_amounts') || '{}');
+                            minAmounts[rId] = data.minBasketAmount || 0;
+                            localStorage.setItem('min_basket_amounts', JSON.stringify(
+                                minAmounts));
+                            return null;
+                        }
+                        return rId;
+                    });
+                    const failedIds = (await Promise.all(checks)).filter(id => id !== null);
+                    if (failedIds.length > 0) {
+                        cart = cart.filter(item => !failedIds.includes(item.restaurantId));
+                        saveCart();
+                        updateCartUI();
+                    }
+                }
+            }
+            initialCartCheck();
+            // Mevcut sayfa için başlangıç kontrolü (Modal için)
+            if (window.foundLocationData && window.foundLocationData.neighborhood) {
+                const currentRestaurantId = @(restaurant ? .Id ? ? 0);
+                fetch(
+                        `/Home/CheckServiceArea?restaurantId=${currentRestaurantId}&neighborhoodName=${encodeURIComponent(window.foundLocationData.neighborhood)}&districtName=${encodeURIComponent(window.foundLocationData.district || "")}&provinceName=${encodeURIComponent(window.foundLocationData.province || "")}`)
+                    .then(res => res.json())
+                    .then(data => {
+                        if (!data.success) {
+                            showOutOfServiceModal();
+                        } else {
+                            const minAmounts = JSON.parse(localStorage.getItem('min_basket_amounts') ||
+                                '{}');
+                            minAmounts[currentRestaurantId] = data.minBasketAmount || 0;
+                            localStorage.setItem('min_basket_amounts', JSON.stringify(minAmounts));
+                            updateCartUI();
+                        }
+                    });
+            }
+        });
+    </script>

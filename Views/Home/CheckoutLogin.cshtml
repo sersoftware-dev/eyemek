@@ -1,0 +1,264 @@
+@{
+    ViewData["Title"] = "Giriş Yap veya Kayıt Olmadan Devam Et";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container py-5 mt-4">
+    <div class="row">
+        <!-- Sol Taraf: Giriş & OTP Adımları -->
+        <div class="col-md-8 pe-md-5">
+            <h3 class="fw-bold mb-4" style="color: #191919;">Siparişinizi Tamamlayın</h3>
+
+            <!-- 1. Adım: Giriş veya Misafir -->
+            <div id="login-section" class="p-4 bg-white mb-4" style="border: 1px solid #ebebeb; border-radius: 12px;">
+                <h5 class="fw-bold mb-3">Giriş Yapın</h5>
+                <p class="text-muted small mb-4">Kayıtlı adreslerinizi ve önceki siparişlerinizi kullanmak için giriş yapın.</p>
+                <button class="btn btn-outline-danger w-100 fw-bold py-2 mb-3" style="border-radius: 8px;">
+                    Giriş Yap
+                </button>
+                
+                <div class="text-center text-muted mb-3 small">Veya</div>
+                
+                <button class="btn btn-danger w-100 fw-bold py-2" id="btn-guest-checkout" style="border-radius: 8px; background-color: #ea004b;">
+                    Kayıt Olmadan Sipariş Ver
+                </button>
+            </div>
+
+            <!-- 2. Adım: Telefon Numarası İsteme -->
+            <div id="otp-phone-section" class="p-4 bg-white mb-4" style="display: none; border: 1px solid #ebebeb; border-radius: 12px;">
+                <div class="d-flex align-items-center mb-3">
+                    <button class="btn btn-sm btn-light me-3 rounded-circle d-flex align-items-center justify-content-center" id="btn-back-login" style="width: 32px; height: 32px;">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M19 12H5M12 19l-7-7 7-7"/>
+                        </svg>
+                    </button>
+                    <h5 class="fw-bold mb-0">Telefon Numaranızı Doğrulayın</h5>
+                </div>
+                <p class="text-muted small mb-4">Giriş bilgilerinizi doğrulamamıza yardımcı olun. Doğrulama için telefon numaranızı girin.</p>
+                
+                <div class="form-floating mb-3">
+                    <input type="tel" class="form-control" id="otp-phone" placeholder="05551234567" maxlength="11" />
+                    <label for="otp-phone">Telefon Numarası (Örn: 0555...)</label>
+                </div>
+                <button class="btn btn-danger w-100 fw-bold py-2" id="btn-send-otp" style="border-radius: 8px; background-color: #ea004b;">
+                    Doğrulama Kodu Gönder
+                </button>
+                <div id="otp-error-1" class="text-danger small mt-2" style="display:none;"></div>
+            </div>
+
+            <!-- 3. Adım: OTP Doğrulama -->
+            <div id="otp-verify-section" class="p-4 bg-white mb-4" style="display: none; border: 1px solid #ebebeb; border-radius: 12px;">
+                <div class="d-flex align-items-center mb-3">
+                    <button class="btn btn-sm btn-light me-3 rounded-circle d-flex align-items-center justify-content-center" id="btn-back-phone" style="width: 32px; height: 32px;">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M19 12H5M12 19l-7-7 7-7"/>
+                        </svg>
+                    </button>
+                    <h5 class="fw-bold mb-0">Doğrulama Kodunu Girin</h5>
+                </div>
+                <p class="text-muted small mb-4"><strong id="otp-sent-phone"></strong> numarasına gönderilen 6 haneli kodu girin.</p>
+                
+                <div class="form-floating mb-3">
+                    <input type="text" class="form-control text-center fs-4 fw-bold letter-spacing-2" id="otp-code" placeholder="123456" maxlength="6" autocomplete="one-time-code" />
+                    <label for="otp-code">Doğrulama Kodu</label>
+                </div>
+                <button class="btn btn-danger w-100 fw-bold py-2 mb-3" id="btn-verify-otp" style="border-radius: 8px; background-color: #ea004b;">
+                    Doğrula ve Devam Et
+                </button>
+                <div class="text-center">
+                    <button class="btn btn-link text-muted small text-decoration-none" id="btn-resend-otp">
+                        Kodu Tekrar Gönder
+                    </button>
+                </div>
+                <div id="otp-error-2" class="text-danger small mt-2" style="display:none;"></div>
+            </div>
+        </div>
+
+        <!-- Sağ Taraf: Sepet Özeti -->
+        <div class="col-md-4">
+            <div class="p-4 bg-white" style="border: 1px solid #ebebeb; border-radius: 12px; position: sticky; top: 100px;">
+                <h5 class="fw-bold mb-3 border-bottom pb-2" style="color: #191919;" id="checkout-restaurant-name">Sipariş Özeti</h5>
+                <div id="checkout-cart-items" class="mb-3">
+                    <!-- Sepet içeriği JS ile doldurulacak -->
+                </div>
+                <div class="d-flex justify-content-between align-items-center mt-3 pt-3 border-top">
+                    <span class="fw-bold text-muted">Toplam Ödenecek:</span>
+                    <span class="fw-bold fs-5 text-danger" id="checkout-cart-total">0,00 TL</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const restaurantId = @ViewBag.RestaurantId;
+
+        document.addEventListener('DOMContentLoaded', function() {
+            // Sepeti Doldur
+            loadCheckoutCart();
+
+            // Ekran Geçişleri
+            const loginSection = document.getElementById('login-section');
+            const phoneSection = document.getElementById('otp-phone-section');
+            const verifySection = document.getElementById('otp-verify-section');
+
+            document.getElementById('btn-guest-checkout').addEventListener('click', function() {
+                loginSection.style.display = 'none';
+                phoneSection.style.display = 'block';
+                document.getElementById('otp-phone').focus();
+            });
+
+            document.getElementById('btn-back-login').addEventListener('click', function() {
+                phoneSection.style.display = 'none';
+                loginSection.style.display = 'block';
+            });
+
+            document.getElementById('btn-back-phone').addEventListener('click', function() {
+                verifySection.style.display = 'none';
+                phoneSection.style.display = 'block';
+            });
+
+            // OTP İşlemleri
+            async function sendOtp() {
+                const phone = document.getElementById('otp-phone').value.trim();
+                const errorDiv = document.getElementById('otp-error-1');
+                const btn = document.getElementById('btn-send-otp');
+
+                if (phone.length < 10) {
+                    errorDiv.innerText = "Lütfen geçerli bir telefon numarası girin.";
+                    errorDiv.style.display = 'block';
+                    return false;
+                }
+
+                errorDiv.style.display = 'none';
+                btn.disabled = true;
+                btn.innerText = "Gönderiliyor...";
+
+                try {
+                    const response = await fetch('/Home/SendOtp', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ phoneNumber: phone })
+                    });
+
+                    const data = await response.json();
+                    if (data.success) {
+                        return true;
+                    } else {
+                        errorDiv.innerText = data.message || "Bir hata oluştu.";
+                        errorDiv.style.display = 'block';
+                        return false;
+                    }
+                } catch (err) {
+                    errorDiv.innerText = "Bağlantı hatası.";
+                    errorDiv.style.display = 'block';
+                    return false;
+                } finally {
+                    btn.disabled = false;
+                    btn.innerText = "Doğrulama Kodu Gönder";
+                }
+            }
+
+            document.getElementById('btn-send-otp').addEventListener('click', async function() {
+                const phone = document.getElementById('otp-phone').value.trim();
+                if (await sendOtp()) {
+                    phoneSection.style.display = 'none';
+                    verifySection.style.display = 'block';
+                    document.getElementById('otp-sent-phone').innerText = phone;
+                    document.getElementById('otp-code').value = '';
+                    document.getElementById('otp-code').focus();
+                }
+            });
+
+            document.getElementById('btn-resend-otp').addEventListener('click', async function() {
+                const btn = this;
+                btn.disabled = true;
+                btn.innerText = "Tekrar Gönderiliyor...";
+                await sendOtp();
+                btn.disabled = false;
+                btn.innerText = "Kodu Tekrar Gönder";
+            });
+
+            document.getElementById('btn-verify-otp').addEventListener('click', async function() {
+                const code = document.getElementById('otp-code').value.trim();
+                const errorDiv = document.getElementById('otp-error-2');
+                const btn = this;
+
+                if (code.length !== 6) {
+                    errorDiv.innerText = "Lütfen 6 haneli kodu eksiksiz girin.";
+                    errorDiv.style.display = 'block';
+                    return;
+                }
+
+                errorDiv.style.display = 'none';
+                btn.disabled = true;
+                btn.innerText = "Doğrulanıyor...";
+
+                try {
+                    const response = await fetch('/Home/VerifyOtp', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ code: code })
+                    });
+
+                    const data = await response.json();
+                    if (data.success) {
+                        // Yönlendirilecek asıl checkout sayfası
+                        window.location.href = '/Home/Checkout?restaurantId=' + restaurantId;
+                    } else {
+                        errorDiv.innerText = data.message || "Hatalı kod.";
+                        errorDiv.style.display = 'block';
+                    }
+                } catch (err) {
+                    errorDiv.innerText = "Bağlantı hatası.";
+                    errorDiv.style.display = 'block';
+                } finally {
+                    btn.disabled = false;
+                    btn.innerText = "Doğrula ve Devam Et";
+                }
+            });
+        });
+
+        function loadCheckoutCart() {
+            const savedCart = localStorage.getItem('shopping_cart');
+            if (!savedCart) return;
+
+            let globalCart = [];
+            try {
+                globalCart = JSON.parse(savedCart);
+            } catch (e) {}
+
+            const items = globalCart.filter(item => item.restaurantId === restaurantId);
+            
+            if (items.length === 0) {
+                document.getElementById('checkout-cart-items').innerHTML = `<p class="text-muted small">Sepetinizde bu restorana ait ürün bulunmuyor.</p>`;
+                return;
+            }
+
+            const restaurantName = items[0].restaurantName || "@Html.Raw(ViewBag.RestaurantName)" || "Restoran";
+            document.getElementById('checkout-restaurant-name').innerHTML = restaurantName + ' - Sipariş Özeti';
+
+            let html = '';
+            let total = 0;
+            items.forEach(item => {
+                total += item.price * item.quantity;
+                html += `
+                    <div class="d-flex align-items-center mb-3 pb-2 border-bottom">
+                        <img src="${item.image}" style="width: 40px; height: 40px; border-radius: 8px; object-fit: cover; margin-right: 12px; border: 1px solid #eee;" 
+                             onerror="this.src='/img/logo-placeholder-ys.svg'"/>
+                        <div style="flex: 1;">
+                            <div class="small fw-bold text-dark" style="line-height: 1.2;">${item.quantity} x ${item.name}</div>
+                        </div>
+                        <div class="small fw-bold text-dark ms-2">
+                            ${(item.price * item.quantity).toLocaleString('tr-TR', {style: 'currency', currency: 'TRY'})}
+                        </div>
+                    </div>
+                `;
+            });
+
+            document.getElementById('checkout-cart-items').innerHTML = html;
+            document.getElementById('checkout-cart-total').innerText = total.toLocaleString('tr-TR', {style: 'currency', currency: 'TRY'});
+        }
+    </script>
+}

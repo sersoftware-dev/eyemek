@@ -1,0 +1,85 @@
+﻿@using EyemekpazariCore.Models
+@model IEnumerable<MenuModel>
+
+@{
+    ViewBag.Title = "Home Page";
+}
+
+@if (ViewBag.HasServingRestaurants == true)
+{
+    <div style="background: #e8f5e9; border-left: 5px solid #2e7d32; padding: 15px; margin-bottom: 20px; border-radius: 8px; font-family: 'Open Sans', sans-serif;">
+        <div style="display: flex; align-items: center; gap: 10px;">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2e7d32" stroke-width="2">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                <polyline points="22 4 12 14.01 9 11.01"></polyline>
+            </svg>
+            <span style="color: #1b5e20; font-weight: 600;">
+                Konumunuza (@ViewBag.SelectedNeighborhoodName) hizmet veren restoranlar listeleniyor.
+            </span>
+        </div>
+    </div>
+}
+else if (!string.IsNullOrEmpty(ViewBag.NoServingRestaurantsMessage))
+{
+    <div style="background: #fff3e0; border-left: 5px solid #ef6c00; padding: 15px; margin-bottom: 20px; border-radius: 8px; font-family: 'Open Sans', sans-serif;">
+        <div style="display: flex; align-items: center; gap: 10px;">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ef6c00" stroke-width="2">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="8" x2="12" y2="12"></line>
+                <line x1="12" y1="16" x2="12.01" y2="16"></line>
+            </svg>
+            <span style="color: #e65100; font-weight: 600;">
+                @ViewBag.NoServingRestaurantsMessage
+            </span>
+        </div>
+    </div>
+}
+
+<div class="organic-list" data-testid="organic-list-vds">
+    <section class="vendor-list-section open-section" data-testid="open-section">
+        <div class="box-flex ai-center   fd-row mb-sm" style="gap: 8px;">
+            <div class="cl-neutral-primary sm:f-title-large-secondary-font-size f-title-xlarge-secondary-font-size sm:fw-title-large-secondary-font-weight fw-title-xlarge-secondary-font-weight sm:lh-title-large-secondary-line-height lh-title-xlarge-secondary-line-height sm:ff-title-large-secondary-font-family ff-title-xlarge-secondary-font-family sm:ffs-title-large-secondary-font-feature-settings ffs-title-xlarge-secondary-font-feature-settings">
+               Restoranlar
+            </div>
+        </div>
+        <ul class="vendor-list-revamp" data-testid="vendor-list-revamped-section">
+            @await Html.PartialAsync("~/Views/Restaurants/Restaurant.cshtml", Model)
+        </ul>
+    </section>
+</div>
+
+<script>
+    // SAYFA YÜKLENDİĞİNDE LOCALSTORAGE KONTROLÜ
+    document.addEventListener('DOMContentLoaded', function() {
+        const urlParams = new URLSearchParams(window.location.search);
+        // Eğer URL'de henüz mahalle bilgisi yoksa LocalStorage'a bak
+        if (!urlParams.has('neighborhood')) {
+            const savedData = localStorage.getItem('selectedAddressData');
+            if (savedData) {
+                try {
+                    const loc = JSON.parse(savedData);
+                    if (loc && loc.neighborhood) {
+                        // Sayfayı hafızadaki konuma göre filtreleyerek yenile
+                        const neighborhood = encodeURIComponent(loc.neighborhood);
+                        const district = encodeURIComponent(loc.district || "");
+                        const province = encodeURIComponent(loc.province || "");
+                        window.location.href = `/?neighborhood=${neighborhood}&district=${district}&province=${province}`;
+                    }
+                } catch (e) {
+                    console.error("Adres verisi okunurken hata oluştu:", e);
+                }
+            }
+        }
+    });
+
+    // ADRES DEĞİŞİMİNİ DİNLE VE ANA SAYFAYI ANLIK GÜNCELLE
+    window.addEventListener('addressFinalized', function (e) {
+        const loc = e.detail;
+        if (loc && loc.neighborhood) {
+            const neighborhood = encodeURIComponent(loc.neighborhood);
+            const district = encodeURIComponent(loc.district || "");
+            const province = encodeURIComponent(loc.province || "");
+            window.location.href = `/?neighborhood=${neighborhood}&district=${district}&province=${province}`;
+        }
+    });
+</script>
